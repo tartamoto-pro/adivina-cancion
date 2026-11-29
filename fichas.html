@@ -77,7 +77,7 @@ label{display:block;font-weight:800;font-size:14px;margin:8px 0 4px;color:var(--
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Destapa las fichas</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost home" href="./">← Inicio</a><button class="ghost" id="fs">Pantalla completa</button><button class="ghost" id="toSetup">Ajustes</button></span></header>
+  <header><h1>Destapa las fichas</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost home" href="./">← Inicio</a><button class="ghost" id="toSetup">Ajustes</button></span></header>
   <div class="win" id="win" hidden><h2 id="winT"></h2><button class="go" id="again">Jugar otra vez</button></div>
   <div class="hand" id="hand"><div class="htile" id="htile"></div><div class="hmsg" id="hmsg" aria-live="polite"></div></div>
   <div id="boards"></div>
@@ -151,12 +151,5 @@ $('start').onclick=start;$('again').onclick=start;$('toSetup').onclick=()=>$('se
 renderSetup();start();
 }
 </script>
-<script>{const b=document.getElementById('fs');if(b){const d=document.documentElement;if(!d.requestFullscreen&&!d.webkitRequestFullscreen)b.hidden=true;
-const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const goFs=()=>{const r=d.requestFullscreen||d.webkitRequestFullscreen;if(!r)return;try{const p=r.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
-b.onclick=e=>{e.stopPropagation();if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);b.dataset.off='1'}else goFs()};
-const app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
-const land=matchMedia('(pointer: coarse)');
-document.addEventListener('pointerdown',()=>{if(!app&&land.matches&&!isFs()&&!b.dataset.off)goFs()},true);}}</script>
 </body>
 </html>
