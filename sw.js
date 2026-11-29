@@ -1,5 +1,5 @@
 // Primero intenta la versión nueva de internet; si no hay conexión, usa la guardada.
-const CACHE='juegos-v11';
+const CACHE='juegos-v12';
 const FILES=['./','index.html','canciones.html','minecraft.html','pokemon.html','harrypotter.html','cole.html','calculo.html','total.html','cifrasyletras.html','ruleta.html','rosco.html','palabra.html','fichas.html','onepiece.html','palabras.txt','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
