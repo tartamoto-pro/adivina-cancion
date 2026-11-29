@@ -261,6 +261,11 @@ renderSetup();if(!restore())start();
 }
 </script>
 <script>{const b=document.getElementById('fs');if(b){const d=document.documentElement;if(!d.requestFullscreen&&!d.webkitRequestFullscreen)b.hidden=true;
-b.onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=d.requestFullscreen||d.webkitRequestFullscreen;try{const p=r.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}}}</script>
+const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const goFs=()=>{const r=d.requestFullscreen||d.webkitRequestFullscreen;if(!r)return;try{const p=r.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+b.onclick=e=>{e.stopPropagation();if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);b.dataset.off='1'}else goFs()};
+const app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+const land=matchMedia('(orientation: landscape) and (max-height: 520px)');
+document.addEventListener('pointerdown',()=>{if(!app&&land.matches&&!isFs()&&!b.dataset.off)goFs()},true);}}</script>
 </body>
 </html>
