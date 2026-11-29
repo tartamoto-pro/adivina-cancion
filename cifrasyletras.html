@@ -91,7 +91,7 @@ input{font:inherit;font-size:16px;width:100%;min-height:46px;border-radius:10px;
 <div class="wrap">
   <header>
     <h1>Cifras y letras en casa</h1>
-    <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost home" href="./">← Inicio</a><button class="ghost" id="toSetup">Ajustes</button></span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost home" href="./">← Inicio</a><button class="ghost" id="fs">Pantalla completa</button><button class="ghost" id="toSetup">Ajustes</button></span>
   </header>
 
   <section id="game">
@@ -330,5 +330,7 @@ $('toSetup').onclick=()=>$('setup').scrollIntoView({behavior:'smooth'});
 renderSetup();startLocal();
 }
 </script>
+<script>{const b=document.getElementById('fs');if(b){const d=document.documentElement;if(!d.requestFullscreen&&!d.webkitRequestFullscreen)b.hidden=true;
+b.onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=d.requestFullscreen||d.webkitRequestFullscreen;try{const p=r.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}}}</script>
 </body>
 </html>

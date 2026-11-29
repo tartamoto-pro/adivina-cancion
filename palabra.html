@@ -70,7 +70,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-off
 </head>
 <body>
 <div class="wrap">
-  <header><h1>La palabra del día</h1><a class="btn ghost" href="./">← Inicio</a></header>
+  <header><h1>La palabra del día</h1><span style="display:flex;gap:8px"><a class="btn ghost" href="./">← Inicio</a><button class="ghost" id="fs">Pantalla completa</button></span></header>
   <div class="mode"><button id="mDay" aria-pressed="true">Palabra del día</button><button id="mPrac" aria-pressed="false">Práctica</button></div>
   <p class="sub" id="sub"></p>
   <div class="grid" id="grid"></div>
@@ -144,5 +144,7 @@ $('share').onclick=async()=>{const grid=G.rows.map(w=>score(w,G.ans).map(s=>s===
 newGame('day');
 }
 </script>
+<script>{const b=document.getElementById('fs');if(b){const d=document.documentElement;if(!d.requestFullscreen&&!d.webkitRequestFullscreen)b.hidden=true;
+b.onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=d.requestFullscreen||d.webkitRequestFullscreen;try{const p=r.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}}}</script>
 </body>
 </html>

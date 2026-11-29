@@ -109,7 +109,7 @@ a.home{display:inline-flex;align-items:center;text-decoration:none;min-height:48
 <div class="wrap">
   <header>
     <h1>Preguntas de One Piece</h1>
-    <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost home" href="./">← Inicio</a><button class="ghost" id="newGame">Nueva partida</button></span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost home" href="./">← Inicio</a><button class="ghost" id="fs">Pantalla completa</button><button class="ghost" id="newGame">Nueva partida</button></span>
   </header>
 
   <section id="game">
@@ -491,5 +491,7 @@ $('next').onclick=next;
 renderSetup();start();
 }
 </script>
+<script>{const b=document.getElementById('fs');if(b){const d=document.documentElement;if(!d.requestFullscreen&&!d.webkitRequestFullscreen)b.hidden=true;
+b.onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=d.requestFullscreen||d.webkitRequestFullscreen;try{const p=r.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}}}</script>
 </body>
 </html>
