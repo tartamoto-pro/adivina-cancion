@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preguntas de Nintendo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2342b8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Juegos">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: concurso de videojuegos, alegre y retro
+   IDEA: un cartucho de juego gris: la pregunta sale en su etiqueta
+   PICTURE: carcasa gris de cartucho con la etiqueta clara y un piloto rojo
+   COLOUR and TYPE: gris consola, etiqueta crema, rojo de botón, botones claros; Fredoka + Nunito
+   LAYOUT: una columna: marcador, cartucho, 4 botones; ajustes debajo */
+:root{color-scheme:light dark;--bg:#f1f1f3;--shell:#6b6f78;--shell2:#4c4f56;--lcd:#fdfbf4;--lcd2:#dcd8cc;--lcdink:#1d1d22;--btn:#ff8a7a;--ink:#2a1a10;--on:#2a1a10;--ok:#2fb35a;--bad:#e2463c;--panel:#ffffff;--muted:#5d6068}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141418;--on:#f4ead8;--panel:#222228;--muted:#b1b3ba}}
+:root[data-theme=dark]{--bg:#141418;--on:#f4ead8;--panel:#222228;--muted:#b1b3ba}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:400;line-height:1.3;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(18px,4vw,36px) max(4vw,14px) 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(18px,4.6vw,26px);color:var(--shell)}
+:root[data-theme=dark] h1{color:#e9c46a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1{color:#e9c46a}}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:10px 18px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.ghost{background:var(--shell);color:#fff;font-weight:800}
+.score{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pl{flex:1 1 120px;background:var(--panel);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:3px solid transparent;font-weight:800;box-shadow:0 2px 0 #0002}
+.pl b{font-family:Fredoka,Nunito;font-size:18px}
+.pl.now{border-color:var(--shell)}
+.turn{font-weight:800;color:var(--shell);margin:0 0 8px;font-size:18px}
+:root[data-theme=dark] .turn{color:#e9c46a}
+.console{background:var(--shell);border-radius:20px 20px 48px 20px;padding:18px 18px 22px;box-shadow:0 8px 0 var(--shell2)}
+.bezel{background:#3a3c42;border-radius:10px 10px 30px 10px;padding:14px 16px 18px}
+.led{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#e8d3b0;margin-bottom:8px}
+.led i{width:10px;height:10px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px #ffb347}
+.screen{background:var(--lcd);color:var(--lcdink);border-radius:6px;padding:16px;background-image:radial-gradient(circle at 20% 10%,#ffffff55,#0000 60%);box-shadow:inset 0 0 0 3px var(--lcd2)}
+.meta{font-size:14px;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;opacity:.8}
+.q{font-weight:800;font-size:clamp(22px,5.4vw,30px);line-height:1.2;margin:10px 0 4px;text-wrap:balance}
+.fact{font-size:16px;min-height:24px;margin:0;font-weight:600}
+.brand{margin:10px 4px 0;font-family:Fredoka,Nunito;font-size:11px;color:#f0dcc0;opacity:.85}
+.bounce{animation:bn .5s ease 1}
+@keyframes bn{40%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.bounce{animation:none}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.opt{background:var(--btn);color:var(--ink);font-weight:800;font-size:clamp(17px,4.2vw,21px);line-height:1.2;min-height:76px;border-radius:16px;box-shadow:0 5px 0 #c4564a;transition:transform .1s}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #c4564a}
+.opt.good{background:var(--ok);color:#fff;box-shadow:0 5px 0 #1f7d3e}
+.opt.bad{background:var(--bad);color:#fff;box-shadow:0 5px 0 #a42d25}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row>*{flex:1 1 160px}
+.go{background:var(--shell);color:#fff;font-family:Fredoka,Nunito;font-size:14px;line-height:1.4;box-shadow:0 5px 0 var(--shell2)}
+.res{font-family:Fredoka,Nunito;font-size:15px;text-align:center;min-height:30px;margin:16px 0 0;color:var(--shell)}
+:root[data-theme=dark] .res{color:#e9c46a}
+.panel{background:var(--panel);border-radius:16px;padding:18px;margin-top:22px;box-shadow:0 2px 0 #0002}
+.panel h2{font-size:16px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{background:transparent;color:var(--on);font-weight:800;border:2px solid var(--muted);min-height:44px;padding:6px 14px;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--shell);color:#fff;border-color:var(--shell)}
+label{display:block;font-weight:800;font-size:14px;margin:8px 0 4px;color:var(--muted)}
+input{font:inherit;font-size:16px;width:100%;min-height:46px;border-radius:10px;border:2px solid var(--muted);background:transparent;color:var(--on);padding:8px 12px}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+.end{text-align:center}
+.rank{list-style:none;padding:0;margin:16px 0;font-size:20px;font-weight:800}
+.rank li{background:var(--panel);border-radius:12px;padding:10px 14px;margin:6px 0;display:flex;justify-content:space-between}
+.rank li:first-child{background:var(--btn);color:var(--ink)}
+a.home{display:inline-flex;align-items:center;text-decoration:none;min-height:48px;padding:10px 18px;border-radius:12px}
+.duo{margin-top:22px;padding-top:18px;border-top:2px dashed currentColor}
+.duo h2{margin-bottom:6px}
+.join{display:flex;gap:8px}.join input{flex:1}.join button{flex:none}
+.codebar{font-weight:800;text-align:center;padding:8px 12px;border-radius:12px;border:2px dashed currentColor;margin:0 0 12px}
+.timer{height:12px;border-radius:99px;background:#00000026;overflow:hidden;margin-top:16px}
+.timer i{display:block;height:100%;width:100%;background:#ffc93c;border-radius:99px}
+#ready{width:100%;margin-top:16px;min-height:76px}
+[hidden]{display:none!important}
+@media(max-width:600px){.names{grid-template-columns:minmax(0,1fr)}.console{padding:14px 14px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Preguntas de Nintendo</h1>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="ghost home" href="./">← Inicio</a><button class="ghost" id="newGame">Nueva partida</button></span>
+  </header>
+
+  <section id="game">
+    <p class="codebar" id="codebar" hidden></p>
+    <div class="score" id="score"></div>
+    <p class="turn" id="turn"></p>
+    <div class="console" id="blk">
+      <div class="bezel">
+        <div class="led"><i></i>Encendido</div>
+        <div class="screen">
+          <div class="meta"><span id="num"></span><span id="cat"></span></div>
+          <p class="q" id="q"></p>
+          <p class="fact" id="fact"></p>
+        </div>
+      </div>
+      <p class="brand">Concurso de videojuegos</p>
+    </div>
+    <div class="timer" aria-hidden="true"><i id="bar"></i></div>
+    <button class="go" id="ready" hidden></button>
+    <div class="opts" id="opts"></div>
+    <p class="res" id="res" aria-live="polite"></p>
+    <div class="row"><button class="go" id="next" hidden>Siguiente</button></div>
+  </section>
+
+  <section id="end" class="end" hidden>
+    <div class="console"><div class="bezel"><div class="screen"><p class="q" id="winner"></p><p class="fact">Fin de la partida</p></div></div></div>
+    <ol class="rank" id="rank"></ol>
+    <button class="go" id="again" style="width:100%">Jugar otra vez</button>
+    <div id="codeEnd" hidden><button class="go" id="mkCode2" style="width:100%">Crear otra partida con código</button><button class="ghost" id="joinAgain" style="width:100%;margin-top:10px">Unirme con un código nuevo</button></div>
+  </section>
+
+  <section class="panel" id="setup">
+    <h2>Ajustes</h2>
+    <label>Jugadores (deja en blanco los que no jueguen)</label>
+    <div class="names">
+      <input id="p0" value="Jugador 1" maxlength="14" aria-label="Jugador 1">
+      <input id="p1" value="Jugador 2" maxlength="14" aria-label="Jugador 2">
+      <input id="p2" value="" placeholder="Jugador 3" maxlength="14" aria-label="Jugador 3">
+      <input id="p3" value="" placeholder="Jugador 4" maxlength="14" aria-label="Jugador 4">
+    </div>
+    <label>Temas</label>
+    <div class="chips" id="cats"></div>
+    <label>Dificultad</label>
+    <div class="chips" id="lvls"></div>
+    <label>Preguntas para cada jugador</label>
+    <div class="chips" id="lens"></div>
+    <button class="go" id="start" style="width:100%">Empezar con estos ajustes</button>
+    <p class="note" id="count"></p>
+    <div class="duo">
+      <h2>Jugar en dos móviles</h2>
+      <p class="note">Crea una partida y dile el código al otro. Los dos tendréis las mismas preguntas en el mismo orden. Cada uno juega en su móvil con el nombre del Jugador 1 y al final comparáis los puntos.</p>
+      <button class="go" id="mkCode" style="width:100%">Crear partida con código</button>
+      <label for="joinCode">¿Te han dado un código?</label>
+      <div class="join"><input id="joinCode" inputmode="numeric" autocomplete="off" placeholder="Ej.: 123 456"><button class="go" id="joinBtn">Unirse</button></div>
+      <p class="note" id="codeMsg" aria-live="polite"></p>
+    </div>
+  </section>
+  <p class="note">Juego de preguntas hecho por fans para jugar en familia; no es un producto oficial de Nintendo. Va desde la NES hasta la Switch 2.</p>
+</div>
+
+<script>
+{
+// [pregunta, respuesta, [falsas], tema, nivel 1=fácil 2=difícil]
+const Q=[
+["¿Cómo se llamaba la NES en Japón?", "Famicom", ["Super Famicom", "GameCube", "Virtual Boy"], "cons", 2],
+["¿En qué año salió en Japón la primera consola de sobremesa de Nintendo con cartuchos, la Famicom?", "1983", ["1977", "1990", "1995"], "cons", 2],
+["¿Qué consola portátil salió en 1989 y venía con Tetris?", "Game Boy", ["Game Gear", "Nintendo DS", "Virtual Boy"], "cons", 1],
+["¿Qué consola de sobremesa vino después de la NES?", "Super Nintendo", ["Nintendo 64", "GameCube", "Wii"], "cons", 1],
+["¿Qué número lleva en el nombre la consola de 1996 de Super Mario 64?", "64", ["32", "128", "16"], "cons", 1],
+["¿En qué formato venían los juegos de GameCube?", "En discos pequeños", ["En cartuchos", "En tarjetas", "En casetes"], "cons", 2],
+["¿Qué consola portátil tenía dos pantallas, una de ellas táctil?", "Nintendo DS", ["Game Boy Advance", "Wii U", "Game Boy Color"], "cons", 1],
+["¿Qué consola se hizo famosa por su mando que detecta el movimiento?", "Wii", ["GameCube", "Nintendo 64", "Super Nintendo"], "cons", 1],
+["¿Cómo se llama el mando principal de la Wii?", "Wiimote", ["Joy-Con", "Nunchuk", "Pro Controller"], "cons", 2],
+["¿Qué consola tenía un mando con una pantalla grande, como una tableta?", "Wii U", ["Wii", "Nintendo DS", "Switch"], "cons", 1],
+["¿Qué consola portátil mostraba los juegos en 3D sin gafas?", "Nintendo 3DS", ["Nintendo DS", "Game Boy Advance", "Wii U"], "cons", 1],
+["¿Qué consola de 1995 mostraba los juegos en rojo y negro?", "Virtual Boy", ["Game Boy", "Nintendo 64", "Game Boy Color"], "cons", 2],
+["¿Cuál fue la primera Game Boy con pantalla a color?", "Game Boy Color", ["Game Boy Advance", "Game Boy Pocket", "Nintendo DS"], "cons", 2],
+["¿Qué portátil de 2001 se sujetaba en horizontal y tenía pantalla a color?", "Game Boy Advance", ["Game Boy Color", "Nintendo DS", "Game Gear"], "cons", 2],
+["¿En qué año salió la Nintendo Switch?", "2017", ["2015", "2019", "2012"], "cons", 1],
+["¿Cómo se llaman los mandos que se separan de la Switch?", "Joy-Con", ["Wiimote", "Nunchuk", "DualShock"], "cons", 1],
+["¿Qué modelo de Switch solo se puede usar en modo portátil?", "Switch Lite", ["Switch OLED", "Switch 2", "Switch Pro"], "cons", 2],
+["¿En qué año salió la Nintendo Switch 2?", "2025", ["2023", "2024", "2026"], "cons", 1],
+["¿Qué pueden hacer los Joy-Con de Switch 2 que no hacían los de antes?", "Usarse como un ratón", ["Cargar el móvil", "Proyectar hologramas", "Hacer fotos en 3D"], "cons", 2],
+["¿Cómo se llama la función de Switch 2 para hablar y jugar con amigos a distancia?", "GameChat", ["Mii Talk", "Joy-Chat", "Nintendo Call"], "cons", 2],
+["¿Qué letra tiene el botón nuevo del mando de Switch 2 para abrir el chat?", "C", ["Z", "X", "T"], "cons", 2],
+["¿Qué juego de Mario venía en muchos packs de la NES?", "Super Mario Bros.", ["Super Mario 64", "Mario Kart", "Mario Party"], "cons", 1],
+["¿Cómo se llamaba la pistola de la NES para jugar a Duck Hunt?", "Zapper", ["Super Scope", "Power Glove", "Wii Zapper"], "cons", 2],
+["¿Qué juego venía con la Wii en Europa?", "Wii Sports", ["Mario Kart Wii", "Wii Fit", "Super Mario Galaxy"], "cons", 1],
+["¿De qué país es Nintendo?", "Japón", ["Estados Unidos", "Corea del Sur", "China"], "cons", 1],
+["¿Qué fabricaba Nintendo antes de hacer videojuegos?", "Cartas de juego", ["Coches", "Ropa", "Teléfonos"], "cons", 2],
+["¿En qué ciudad de Japón tiene Nintendo su sede?", "Kioto", ["Tokio", "Osaka", "Hiroshima"], "cons", 2],
+["¿De qué trabaja Mario?", "De fontanero", ["De carpintero", "De cocinero", "De policía"], "mario", 1],
+["¿Cómo se llama el hermano de Mario?", "Luigi", ["Wario", "Toad", "Yoshi"], "mario", 1],
+["¿De qué color es la gorra de Luigi?", "Verde", ["Roja", "Azul", "Amarilla"], "mario", 1],
+["¿Cómo se llama la princesa del Reino Champiñón?", "Peach", ["Daisy", "Zelda", "Rosalina"], "mario", 1],
+["¿Cómo se llama el gran villano de los juegos de Mario?", "Bowser", ["Wario", "Ganon", "King K. Rool"], "mario", 1],
+["¿Qué animal es Yoshi?", "Un dinosaurio", ["Una tortuga", "Un dragón", "Un lagarto"], "mario", 1],
+["¿Qué hace el champiñón rojo?", "Hace crecer a Mario", ["Le da una vida", "Le hace invencible", "Le hace volar"], "mario", 1],
+["¿Qué te da el champiñón verde?", "Una vida extra", ["Más velocidad", "Bolas de fuego", "Hacerte pequeño"], "mario", 1],
+["¿Qué puede hacer Mario con la flor de fuego?", "Lanzar bolas de fuego", ["Volar", "Nadar más rápido", "Hacerse gigante"], "mario", 1],
+["¿Qué pasa cuando Mario coge una estrella?", "Es invencible un rato", ["Gana una vida", "Vuela", "Se hace pequeño"], "mario", 1],
+["¿Qué personaje viste de amarillo y morado y es el rival de Mario?", "Wario", ["Waluigi", "Bowser Jr.", "Kamek"], "mario", 1],
+["¿Cómo se llama el reino de la princesa Peach?", "Reino Champiñón", ["Hyrule", "Reino Estrella", "Isla Dinosaurio"], "mario", 1],
+["¿En qué juego apareció Mario por primera vez?", "Donkey Kong", ["Super Mario Bros.", "Mario Bros.", "Tetris"], "mario", 2],
+["¿Cómo se llamaba Mario en su primer juego?", "Jumpman", ["Mister Video", "Super Man", "Plumber"], "mario", 2],
+["¿Qué fruta le encanta a Donkey Kong?", "Los plátanos", ["Las manzanas", "Los cocos", "Las piñas"], "mario", 1],
+["¿Cómo se llama el pequeño amigo de Donkey Kong con gorra roja?", "Diddy Kong", ["Cranky Kong", "Funky Kong", "Dixie Kong"], "mario", 2],
+["¿Qué juego de Donkey Kong salió en 2025 para Switch 2?", "Donkey Kong Bananza", ["Donkey Kong Country", "Donkey Kong 64", "Donkey Kong Jungle Beat"], "mario", 2],
+["¿Qué juego de Mario Kart salió a la vez que la Switch 2?", "Mario Kart World", ["Mario Kart 8 Deluxe", "Mario Kart Wii", "Mario Kart Tour"], "mario", 1],
+["¿Qué objeto de Mario Kart va a por el que va primero?", "El caparazón azul", ["El caparazón verde", "El plátano", "La bomba"], "mario", 1],
+["¿Cómo se llama la gorra que acompaña a Mario en Super Mario Odyssey?", "Cappy", ["Toad", "Lakitu", "Boo"], "mario", 2],
+["¿Con qué aparato atrapa Luigi a los fantasmas en Luigi's Mansion?", "Con una aspiradora", ["Con una red", "Con una linterna mágica", "Con un martillo"], "mario", 1],
+["¿Cómo se llaman los ayudantes de Peach con cabeza de champiñón?", "Toads", ["Goombas", "Shy Guys", "Boos"], "mario", 1],
+["¿Qué enemigo es una seta marrón que anda?", "Goomba", ["Koopa", "Boo", "Bob-omb"], "mario", 1],
+["¿Qué enemigo de Mario es una tortuga?", "Koopa Troopa", ["Goomba", "Chain Chomp", "Shy Guy"], "mario", 1],
+["¿Cómo se llama el fantasma que se tapa la cara cuando le miras?", "Boo", ["Goomba", "Lakitu", "Kamek"], "mario", 1],
+["¿En qué juego hay que reunir 120 estrellas?", "Super Mario 64", ["Super Mario Sunshine", "Super Mario Galaxy", "Super Mario World"], "mario", 2],
+["¿Qué película de animación de Mario se estrenó en 2023?", "Super Mario Bros.: La película", ["Mario y Luigi: El regreso", "Mario Kart: La película", "Reino Champiñón"], "mario", 1],
+["¿Qué juego de Mario es una fiesta de minijuegos con tablero?", "Mario Party", ["Mario Kart", "Mario Tennis", "Paper Mario"], "mario", 1],
+["¿Qué juego de lucha junta a los personajes de Nintendo?", "Super Smash Bros.", ["Mario Strikers", "Street Fighter", "Arms"], "mario", 1],
+["¿Qué flor especial cambia los niveles en Super Mario Bros. Wonder?", "La flor maravilla", ["La flor de fuego", "La flor de hielo", "La flor estelar"], "mario", 2],
+["¿Cuántas monedas hay que coger para ganar una vida en Super Mario?", "100", ["50", "10", "200"], "mario", 1],
+["¿Cómo se llama el héroe de The Legend of Zelda?", "Link", ["Zelda", "Ganon", "Navi"], "sagas", 1],
+["¿Quién es Zelda?", "La princesa de Hyrule", ["El héroe de la espada", "El villano", "Un hada"], "sagas", 1],
+["¿Cómo se llama el gran villano de Zelda?", "Ganondorf", ["Bowser", "Ridley", "King Dedede"], "sagas", 1],
+["¿Cómo se llama la espada legendaria de Link?", "Espada Maestra", ["Espada Biggoron", "Excálibur", "Espada Kokiri"], "sagas", 1],
+["¿Cómo se llama el reino donde vive Link?", "Hyrule", ["Reino Champiñón", "Dream Land", "Termina"], "sagas", 1],
+["¿Cómo se llama el objeto sagrado formado por tres triángulos?", "Trifuerza", ["Piedra Filosofal", "Triángulo de Oro", "Estrella Triple"], "sagas", 1],
+["¿Qué juego de Zelda salió con la Switch en 2017?", "Breath of the Wild", ["Ocarina of Time", "Skyward Sword", "Tears of the Kingdom"], "sagas", 1],
+["¿En qué juego de Zelda puedes construir vehículos pegando piezas?", "Tears of the Kingdom", ["Breath of the Wild", "Twilight Princess", "Wind Waker"], "sagas", 2],
+["¿En qué juego de Zelda de 2024 la protagonista es la propia Zelda?", "Echoes of Wisdom", ["Link's Awakening", "Minish Cap", "Spirit Tracks"], "sagas", 2],
+["¿Qué instrumento toca Link en Ocarina of Time?", "Una ocarina", ["Una flauta", "Un arpa", "Un violín"], "sagas", 1],
+["¿Cómo se llama el hada que acompaña a Link en Ocarina of Time?", "Navi", ["Fi", "Midna", "Tatl"], "sagas", 2],
+["¿Qué personaje es una bola rosa que se traga a los enemigos?", "Kirby", ["Jigglypuff", "Yoshi", "Meta Knight"], "sagas", 1],
+["¿Qué consigue Kirby cuando se traga a un enemigo?", "Copia su poder", ["Gana una vida", "Se hace gigante", "Vuela más alto"], "sagas", 1],
+["¿Cómo se llama la cazarrecompensas con armadura de la saga Metroid?", "Samus Aran", ["Peach", "Palutena", "Krystal"], "sagas", 2],
+["¿Qué zorro piloto de naves protagoniza Star Fox?", "Fox McCloud", ["Falco", "Slippy", "Peppy"], "sagas", 2],
+["¿En qué juego se pinta todo con tinta y los personajes se convierten en calamares?", "Splatoon", ["Pikmin", "Arms", "Kirby"], "sagas", 1],
+["¿En qué juego vives en una isla o un pueblo con vecinos animales?", "Animal Crossing", ["Pikmin", "Splatoon", "Mario Party"], "sagas", 1],
+["¿Cómo se llama el mapache que vende las casas en Animal Crossing?", "Tom Nook", ["Canela", "Totakeke", "Rafa"], "sagas", 2],
+["¿En qué juego unos seres pequeños de colores siguen a un capitán?", "Pikmin", ["Splatoon", "Kirby", "Yoshi's Island"], "sagas", 2],
+["¿Qué juego de Switch hace ejercicio con un aro y una cinta en la pierna?", "Ring Fit Adventure", ["Wii Fit", "Just Dance", "Nintendo Switch Sports"], "sagas", 2],
+["¿Qué saga de criaturas de bolsillo sale siempre en consolas de Nintendo?", "Pokémon", ["Digimon", "Yo-kai Watch", "Monster Hunter"], "sagas", 1],
+["¿Qué juego de Pokémon salió en 2025 para Switch y Switch 2?", "Leyendas Pokémon: Z-A", ["Pokémon Escarlata", "Pokémon Espada", "Leyendas Pokémon: Arceus"], "sagas", 2],
+["¿En qué juego de NES un perro se ríe de ti si fallas?", "Duck Hunt", ["Excitebike", "Ice Climber", "Balloon Fight"], "sagas", 1],
+["¿Quién creó a Mario y a Link?", "Shigeru Miyamoto", ["Satoru Iwata", "Hideo Kojima", "Masahiro Sakurai"], "sagas", 2],
+["¿Por qué Mario lleva gorra y bigote desde su primer juego?", "Porque era más fácil dibujarlos con pocos píxeles", ["Porque su creador era fontanero", "Por una película", "Porque estaba de moda"], "curi", 2],
+["¿Qué letra lleva Mario en la gorra?", "M", ["L", "W", "N"], "curi", 1],
+["¿Qué letra lleva Luigi en la gorra?", "L", ["M", "W", "G"], "curi", 1],
+["¿Qué letra lleva Wario en la gorra?", "W", ["M", "V", "L"], "curi", 1],
+["¿En qué parques temáticos hay una zona llamada Super Nintendo World?", "Universal Studios", ["Disneyland", "PortAventura", "Parque Warner"], "curi", 2],
+["¿Cómo se llaman las figuras de Nintendo que se acercan a la consola para desbloquear cosas?", "amiibo", ["Skylanders", "Mii", "Funko"], "curi", 2],
+["¿Cómo se llama la tienda digital de Switch para comprar juegos?", "Nintendo eShop", ["Nintendo Store Plus", "Game Market", "Play Shop"], "curi", 2],
+["¿Cómo se llaman los muñequitos que haces a tu imagen en Wii y Switch?", "Mii", ["amiibo", "Toad", "Avatar"], "curi", 1],
+["¿Qué juego de DS consistía en cuidar perritos?", "Nintendogs", ["Animal Crossing", "Pokémon", "Kirby"], "curi", 1],
+["¿Qué juego de Wii usaba una tabla para hacer equilibrio y ejercicio?", "Wii Fit", ["Wii Sports", "Wii Party", "Wii Music"], "curi", 1],
+["¿Qué juego de DS entrenaba la cabeza con sumas y retos?", "Brain Training", ["Nintendogs", "Tetris DS", "WarioWare"], "curi", 2],
+["¿Qué servicio de Switch sirve para jugar en internet y tiene juegos clásicos de NES y Super Nintendo?", "Nintendo Switch Online", ["Nintendo Classic", "Game Pass", "Nintendo Retro"], "curi", 2],
+["¿En qué consola salieron Pokémon Rojo y Azul en España?", "Game Boy", ["Nintendo 64", "Nintendo DS", "Super Nintendo"], "curi", 2],
+["¿Qué personaje de Nintendo lanza huevos y saca la lengua?", "Yoshi", ["Kirby", "Donkey Kong", "Toad"], "curi", 1],
+["¿Qué juego de bloques que caen venía con la primera Game Boy?", "Tetris", ["Dr. Mario", "Puyo Puyo", "Columns"], "curi", 1]];
+const CATS=[["cons", "Consolas"], ["mario", "Mario y compañía"], ["sagas", "Zelda y otras sagas"], ["curi", "Curiosidades"]];
+const LVLS=[["1","Fácil"],["2","Difícil"]];
+const LENS=[5,10,15,20];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ALL=Q.map(([q,ans,w,c,l])=>({q,ans,w,c,l:String(l)}));
+let cfg=load('nin-cfg',{cats:CATS.map(c=>c[0]),lvls:["1","2"],len:10,names:["Jugador 1","Jugador 2","",""]});
+if(!LENS.includes(cfg.len))cfg.len=10;
+let st=null;
+function chips(el,list,isOn,toggle){
+  el.innerHTML=list.map(([k,t])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${isOn(k)}">${t}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;toggle(b.dataset.k);renderSetup()};
+}
+const pool=()=>ALL.filter(s=>cfg.cats.includes(s.c)&&cfg.lvls.includes(s.l));
+function renderSetup(){
+  cfg.names.forEach((n,i)=>{$('p'+i).value=n});
+  const tg=(arr,k)=>{const i=arr.indexOf(k);i<0?arr.push(k):arr.splice(i,1)};
+  const all=()=>CATS.every(c=>cfg.cats.includes(c[0]));
+  chips($('cats'),[["all","Todos los temas"],...CATS],k=>k==='all'?all():cfg.cats.includes(k),k=>{if(k==='all')cfg.cats=all()?[]:CATS.map(c=>c[0]);else tg(cfg.cats,k)});
+  chips($('lvls'),LVLS,k=>cfg.lvls.includes(k),k=>tg(cfg.lvls,k));
+  chips($('lens'),LENS.map(n=>[n,n]),k=>cfg.len==k,k=>{cfg.len=+k});
+  const n=pool().length;
+  $('count').textContent=n?`Hay ${n} preguntas disponibles con estos ajustes.`:'Elige al menos un tema y una dificultad.';
+  save('nin-cfg',cfg);
+}
+const board=()=>{$('score').innerHTML=st.players.map((n,i)=>`<div class="pl${i===st.turn?' now':''}"><span>${esc(n)}</span><b>${st.pts[i]}</b></div>`).join('')};
+function start(){
+  if(st)clearTimeout(st.timer);
+  $('codebar').hidden=true;
+  cfg.names=[0,1,2,3].map(i=>$('p'+i).value.trim());save('nin-cfg',cfg);
+  let players=cfg.names.filter(Boolean);if(!players.length)players=['Jugador 1'];
+  const p=pool();
+  if(!p.length){renderSetup();$('setup').scrollIntoView({behavior:'smooth'});return}
+  const per=Math.max(1,Math.min(cfg.len,Math.floor(p.length/players.length)));
+  const need=per*players.length;
+  let seen=load('nin-seen',[]);
+  const fresh=shuffle(p.filter(s=>!seen.includes(s.q)));
+  if(fresh.length<need){seen=[];save('nin-seen',seen)}
+  const q=[...fresh,...shuffle(p.filter(s=>!fresh.includes(s)))].slice(0,need);
+  st={players,pts:players.map(()=>0),q,i:0,turn:0,wait:true,per};
+  $('end').hidden=true;$('game').hidden=false;show();window.scrollTo({top:0,behavior:'smooth'});
+}
+function show(){
+  const s=st.q[st.i],n=st.players.length;
+  board();
+  $('turn').textContent=n>1?`Le toca a ${st.players[st.turn]}`:'';
+  $('num').textContent=n>1?`Ronda ${Math.floor(st.i/n)+1} de ${st.per}`:`Pregunta ${st.i+1} de ${st.q.length}`;
+  $('cat').textContent=CATS.find(c=>c[0]===s.c)[1]+(s.l==='2'?' · difícil':'');
+  $('q').textContent=s.q;$('fact').textContent='';$('res').textContent='';$('next').hidden=true;
+  $('opts').innerHTML=(st.code?sshuffle([s.ans,...s.w],rng(st.code*97+st.i)):shuffle([s.ans,...s.w])).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+}
+function answer(b){
+  const s=st.q[st.i],ok=b.dataset.o===s.ans;
+  const seen=load('nin-seen',[]);if(!seen.includes(s.q)){seen.push(s.q);save('nin-seen',seen)}
+  document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.o===s.ans)x.classList.add('good')});
+  if(!ok)b.classList.add('bad');else st.pts[st.turn]++;
+  $('fact').textContent='Respuesta: '+s.ans;
+  $('res').textContent=ok?'¡Correcto! +1 punto':'¡Casi!';
+  const k=$('blk');k.classList.remove('bounce');void k.offsetWidth;if(ok)k.classList.add('bounce');
+  board();
+  const last=st.i+1>=st.q.length,nxt=st.players[(st.turn+1)%st.players.length];
+  $('next').hidden=false;$('next').textContent=last?'Ver resultados':(st.players.length>1?`Pasar a ${nxt}`:'Siguiente');
+  $('next').focus();
+  clearTimeout(st.timer);st.timer=setTimeout(next,ok?2200:3200);
+}
+function next(){
+  clearTimeout(st.timer);if($('next').hidden)return;
+  st.i++;st.turn=(st.turn+1)%st.players.length;
+  if(st.i<st.q.length){show();return}
+  $('next').hidden=true;
+  const r=st.players.map((n,i)=>[n,st.pts[i]]).sort((a,b)=>b[1]-a[1]);
+  const tie=r.length>1&&r[0][1]===r[1][1];
+  $('winner').textContent=r.length===1?`${r[0][1]} de ${st.q.length} aciertos`:(tie?'¡Empate!':`¡Gana ${r[0][0]}!`);
+  $('rank').innerHTML=r.map(([n,p])=>`<li><span>${esc(n)}</span><span>${p} de ${st.per}</span></li>`).join('');
+  $('game').hidden=true;$('end').hidden=false;
+  $('again').hidden=!!st.code;$('codeEnd').hidden=!st.code;
+  if(st.code){$('winner').textContent=`${st.pts[0]} de ${st.q.length} aciertos`;$('rank').innerHTML=`<li><span>Código ${fmt(st.code)}</span><span>¡Comparad los puntos!</span></li>`}
+}
+const enc=()=>{let b=0;CATS.forEach((c,i)=>{if(cfg.cats.includes(c[0]))b|=1<<i});LVLS.forEach((l,i)=>{if(cfg.lvls.includes(l[0]))b|=1<<(4+i)});return b|LENS.indexOf(cfg.len)<<6};
+const dec=b=>{cfg.cats=CATS.filter((c,i)=>b>>i&1).map(c=>c[0]);cfg.lvls=LVLS.filter((l,i)=>b>>(4+i)&1).map(l=>l[0]);cfg.len=LENS[b>>6&3]};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sshuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>String(n).replace(/(\d{3})(\d{3})/,'$1 $2');
+function playCode(N){
+  const seed=Math.floor(N/256),b=N%256;
+  if(!(seed>=400&&seed<=999)){$('codeMsg').textContent='Ese código no es válido. Tiene que tener 6 números.';return}
+  cfg.names=[0,1,2,3].map(i=>$('p'+i).value.trim());
+  dec(b);renderSetup();
+  const p=pool();
+  if(!p.length){$('codeMsg').textContent='Ese código no es válido.';return}
+  if(st)clearTimeout(st.timer);
+  const q=sshuffle(p,rng(N)).slice(0,Math.min(cfg.len,p.length));
+  st={players:[cfg.names[0]||'Jugador 1'],pts:[0],q,i:0,turn:0,per:q.length,code:N,wait:true,key:s=>s.p?s.p+s.ans:s.q};
+  $('codebar').hidden=false;$('codebar').textContent='Partida con código '+fmt(N);$('codeMsg').textContent='';
+  $('end').hidden=true;$('game').hidden=false;show();window.scrollTo({top:0,behavior:'smooth'});
+}
+$('mkCode').onclick=()=>{if(!pool().length){renderSetup();return}playCode((400+Math.floor(Math.random()*600))*256+enc())};
+$('joinBtn').onclick=()=>playCode(parseInt($('joinCode').value.replace(/\D/g,''),10)||0);
+$('mkCode2').onclick=()=>$('mkCode').click();
+$('joinAgain').onclick=()=>{$('joinCode').value='';$('joinCode').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('joinCode').focus(),400)};
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click()});
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(b)};
+$('next').onclick=next;$('start').onclick=start;$('again').onclick=start;
+$('newGame').onclick=()=>$('setup').scrollIntoView({behavior:'smooth'});
+[0,1,2,3].forEach(i=>$('p'+i).addEventListener('change',()=>{cfg.names[i]=$('p'+i).value.trim();save('nin-cfg',cfg)}));
+
+// ===== Tiempo y puntos por rapidez =====
+const TOTAL=20;let QT=null;
+const cur=()=>st.q[st.i];
+const renderScore=()=>{$('score').innerHTML=st.players.map((n,i)=>`<div class="pl${i===st.turn?' now':''}"><span>${esc(n)}</span><b>${st.pts[i]}</b></div>`).join('')};
+function stopTimer(){clearTimeout(QT);const b=$('bar');b.style.width=getComputedStyle(b).width;b.style.transition='none'}
+function startQ(){
+  clearTimeout(QT);st.t0=performance.now();
+  const b=$('bar');b.style.transition='none';b.style.width='100%';void b.offsetWidth;
+  b.style.transition=`width ${TOTAL}s linear`;b.style.width='0%';
+  QT=setTimeout(()=>{if(!document.querySelector('.opt:disabled'))answer(null)},TOTAL*1000);
+}
+const _show=show;
+show=function(){
+  clearTimeout(QT);
+  if(!st.hits)st.hits=st.players.map(()=>0);
+  _show();renderScore();
+  const box=$('blk')||$('tape'),hb=$('hintBtn');
+  if((st.players.length>1&&!st.code)||st.wait){
+    $('opts').hidden=true;$('ready').hidden=false;box.hidden=true;if(hb)hb.style.visibility='hidden';
+    $('ready').textContent=st.wait?'Empezar la partida':`${st.players[st.turn]}, pulsa cuando estés listo`;
+    if(st.wait)$('res').textContent=st.code?`Código ${fmt(st.code)}. Cuando todos hayáis entrado, pulsad «Empezar».`:(st.players.length>1?`Empieza ${st.players[0]}. Pulsad cuando estéis listos.`:'Pulsa «Empezar» cuando estés listo.');
+    const b=$('bar');b.style.transition='none';b.style.width='100%';
+  }else{box.hidden=false;if(hb)hb.style.visibility='';$('opts').hidden=false;$('ready').hidden=true;startQ()}
+};
+[0,1,2,3].forEach(i=>$('p'+i).addEventListener('change',()=>{if(st&&!st.code&&st.wait&&st.i===0)start()}));
+$('ready').onclick=()=>{st.wait=false;const hb=$('hintBtn');if(hb)hb.style.visibility='';$('res').textContent='';$('ready').hidden=true;($('blk')||$('tape')).hidden=false;$('opts').hidden=false;startQ()};
+const _answer=answer;
+answer=function(b){
+  stopTimer();
+  const el=(performance.now()-st.t0)/1000,s=cur(),ok=!!b&&b.dataset.o===s.ans;
+  const gain=ok?Math.round(500+500*Math.max(0,1-el/TOTAL)):0;
+  const before=st.pts[st.turn];
+  _answer(b||{dataset:{o:'\u0000'},classList:{add(){}}});
+  st.pts[st.turn]=before+gain;if(ok)st.hits[st.turn]++;
+  renderScore();
+  $('res').textContent=ok?`¡Correcto! +${gain} puntos`:(b?'¡Casi! 0 puntos':'¡Se acabó el tiempo!');
+};
+const _next=next;
+next=function(){
+  clearTimeout(QT);_next();
+  if($('end').hidden)return;
+  const n=st.players.length,per=st.code?st.q.length:st.per;
+  const r=st.players.map((p,i)=>[p,st.pts[i],st.hits[i]]).sort((a,b)=>b[1]-a[1]);
+  if(st.code){
+    $('winner').textContent=`${r[0][1]} puntos`;
+    $('rank').innerHTML=`<li><span>${r[0][2]} de ${per} aciertos</span><span>Código ${fmt(st.code)}</span></li><li style="background:none;justify-content:center">¡Comparad los puntos!</li>`;
+  }else{
+    const tie=n>1&&r[0][1]===r[1][1];
+    $('winner').textContent=n===1?`${r[0][1]} puntos`:(tie?'¡Empate!':`¡Gana ${r[0][0]}!`);
+    $('rank').innerHTML=r.map(([p,pt,h])=>`<li><span>${esc(p)}</span><span>${pt} puntos · ${h}/${per}</span></li>`).join('');
+  }
+};
+$('next').onclick=next;
+renderSetup();start();
+}
+</script>
+</body>
+</html>
