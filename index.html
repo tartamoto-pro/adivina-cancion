@@ -194,7 +194,7 @@ h1 span{color:var(--sun)}
   </div>
   <div class="install" id="inst" hidden><button id="instBtn">Instalar la aplicación</button></div>
   <p class="foot" id="iosTip" hidden>Para instalarla en iPhone: pulsa el botón Compartir y luego «Añadir a pantalla de inicio».</p>
-  <p class="foot">Cada juego recuerda sus ajustes y las preguntas que ya han salido en este móvil.</p>
+  <p class="foot">Cada juego recuerda sus ajustes y las preguntas que ya han salido en este móvil. Solo se cuenta el número de visitas, de forma anónima y sin cookies.</p>
 </div>
 <script>
 {let ev=null;
@@ -203,5 +203,6 @@ document.getElementById('instBtn').addEventListener('click',async()=>{if(!ev)ret
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone)document.getElementById('iosTip').hidden=false;}
 </script>
+<script data-goatcounter="https://contar-juegos.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
