@@ -212,6 +212,20 @@ h1 span{color:var(--sun)}
 .grid .game.nin .info h2{font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.5;color:#fff}
 .grid .game.nin .info p{color:#f1f1f3}
 .grid .game.nin .play{background:#d9534f;color:#fff;border-radius:6px}
+/* hormi: césped y tierra */
+.grid .game.hor{border:5px solid #7a4f26;border-radius:16px}
+.grid .game.hor .art{background:#62a83a}
+.grid .game.hor .info{background:#f3e3c6}
+.grid .game.hor .info h2{font-family:Fredoka,sans-serif;color:#3b2210}
+.grid .game.hor .info p{color:#5a3d20}
+.grid .game.hor .play{background:#ffcf3a;color:#3b2210;border-radius:12px}
+.miniant{position:relative;width:150px;height:90px}
+.miniant .nest{position:absolute;left:0;bottom:0;width:80px;height:52px;border-radius:50%;background:#a8743f;box-shadow:inset 0 0 0 14px #c08a50}
+.miniant .nest::after{content:"";position:absolute;left:28px;top:18px;width:24px;height:16px;border-radius:50%;background:#1d0f04}
+.miniant .ant{position:absolute;right:10px;top:12px;width:62px;height:24px;transform:rotate(-20deg)}
+.miniant .ant i{position:absolute;top:50%;border-radius:50%;background:#3b2210;transform:translateY(-50%)}
+.miniant .ant i:nth-child(1){left:0;width:28px;height:20px}.miniant .ant i:nth-child(2){left:26px;width:14px;height:11px}.miniant .ant i:nth-child(3){left:38px;width:17px;height:16px}
+.miniant .crumb{position:absolute;right:0;top:4px;width:14px;height:12px;border-radius:40% 60% 50% 45%;background:#f0cf8e;box-shadow:inset 0 0 0 2px #b9803a}
 .foot{margin-top:28px;color:#c9d4ff;font-size:14px}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.art{height:150px}}
 @media(prefers-reduced-motion:reduce){.game{transition:none}}
@@ -277,6 +291,10 @@ h1 span{color:var(--sun)}
     <a class="game nin" href="nintendo.html">
       <div class="art"><div class="cart"><span></span></div></div>
       <div class="info"><h2>Nintendo</h2><p>Consolas y juegos de Nintendo, desde la NES hasta la Switch 2.</p><span class="play">Jugar</span></div>
+    </a>
+    <a class="game hor" href="hormi.html">
+      <div class="art"><div class="miniant"><span class="nest"></span><span class="ant"><i></i><i></i><i></i></span><span class="crumb"></span></div></div>
+      <div class="info"><h2>Hormi</h2><p>Lleva comida al hormiguero, esquiva arañas y moscas, cumple misiones y haz crecer a Hormi.</p><span class="play">Jugar</span></div>
     </a>
   </div>
   <div class="install" id="inst" hidden><button id="instBtn">Instalar la aplicación</button></div>
