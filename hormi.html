@@ -61,7 +61,7 @@ const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getEl
 let W=0,H=0,R=1,bgOut=null,bgIn=null;
 const nest={x:0,y:0,r:26},rival={x:0,y:0};
 const KEYS=['miga','azucar','pipa'];
-const S={xp:0,store:{miga:0,azucar:0,pipa:0},c:{miga:0,azucar:0,pipa:0,robbed:0,butt:0,sleep:0,feed:0,queen:0,fullmax:0,scare:0,hatch:0},streak:0,stars:0,ndone:0,next:0,act:[],helpers:0,cons:0,war:0,egg:0,up:{vida:0,vel:0,esc:0}};
+const S={xp:0,store:{miga:0,azucar:0,pipa:0},c:{miga:0,azucar:0,pipa:0,robbed:0,butt:0,sleep:0,feed:0,queen:0,fullmax:0,scare:0,hatch:0},streak:0,stars:0,ndone:0,next:0,act:[],helpers:0,cons:0,war:0,eggs:[],eggT:15,ready:0,up:{vida:0,vel:0,esc:0}};
 const lvl=()=>Math.min(8,1+Math.floor(S.xp/5));
 const cap=()=>lvl()>=5?3:lvl()>=3?2:1;
 const size=()=>1+0.09*(lvl()-1);
@@ -98,8 +98,8 @@ const MT={
   level:{t:n=>`Haz que Hormi llegue al nivel ${n}`,v:lvl,abs:1},
   queen:{t:()=>'Visita a la reina en su sala',v:()=>S.c.queen}
 };
-const LIST=[['miga',3],['azucar',3],['pipa',3],['sleep',1],['butt',1],['feed',1],['streak',3],['miga',5],['hatch',1],['robbed',1],['azucar',5],['cons',1],['queen',1],['pipa',5],['full',2],['scare',1],['rec',1],['war',1],['streak',4],['miga',8],['butt',2],['cons',2],['azucar',8],['hatch',4],['pipa',8],['full',3],['streak',5],['scare',3],['level',6],['war',2],['rec',3],['miga',10],['azucar',10],['pipa',10]];
-const CYC=['miga','azucar','pipa','streak','robbed','butt','feed','scare'],CB={miga:10,azucar:10,pipa:10,streak:5,robbed:2,butt:2,feed:3,scare:3};
+const LIST=[['miga',3],['azucar',3],['pipa',3],['sleep',1],['butt',1],['hatch',1],['streak',3],['miga',5],['hatch',2],['robbed',1],['azucar',5],['cons',1],['queen',1],['pipa',5],['full',2],['scare',1],['rec',1],['war',1],['streak',4],['miga',8],['butt',2],['cons',2],['azucar',8],['hatch',3],['pipa',8],['full',3],['streak',5],['scare',3],['level',6],['war',2],['rec',3],['miga',10],['azucar',10],['pipa',10]];
+const CYC=['miga','azucar','pipa','streak','robbed','butt','hatch','scare'],CB={miga:10,azucar:10,pipa:10,streak:5,robbed:2,butt:2,hatch:2,scare:3};
 function mission(i){if(i<LIST.length)return LIST[i];const k=i-LIST.length,t=CYC[k%CYC.length],r=Math.floor(k/CYC.length)+1;return[t,CB[t]+r*(t==='streak'?1:2)]}
 function prog(a){const[t,n]=mission(a.i),m=MT[t];return Math.max(0,Math.min(n,m.abs?m.v():m.v()-a.base))}
 function fill(){while(S.act.length<3){const[t]=mission(S.next);S.act.push({i:S.next,base:MT[t].abs?0:MT[t].v()});S.next++}}
@@ -248,11 +248,9 @@ const hin={node:'E',route:null,d:0,carry:null,dest:null,msg:''};
 const missing=r=>{const f=r.c-S.cons;return f===1?'falta 1 constructora':'faltan '+f+' constructoras'};
 
 function nursery(x,y,rx,ry){
-  for(let i=0;i<3;i++){g.fillStyle='#fbf4e4';ell(x+rx*.15+i*13,y+ry*.5,4,5.5);g.fillStyle='rgba(0,0,0,.1)';ell(x+rx*.15+i*13+1.5,y+ry*.5+1,1.5,3)}
-  const cx=x-rx*.05,cy=y+ry*.42,b=Math.sin(T*2)*.08;
-  if(S.egg<2){const s=S.egg?1.35:1;g.fillStyle='#fffaf0';ell(cx,cy,6*s,8*s,b);g.fillStyle='rgba(0,0,0,.1)';ell(cx+2*s,cy+2*s,2*s,4*s)}
-  else if(S.egg===2){g.fillStyle='#fbf4e4';ell(cx,cy,13,6,b);g.strokeStyle='rgba(0,0,0,.15)';g.lineWidth=1;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(cx+k*4,cy-5);g.lineTo(cx+k*4,cy+5);g.stroke()}g.fillStyle='#3b2210';ell(cx+12,cy-1,2,2)}
-  else{const pu=.5+.5*Math.sin(T*6);g.fillStyle=`rgba(255,207,58,${.25+.25*pu})`;ell(cx,cy,18,12);g.fillStyle='#e8d6a8';ell(cx,cy,14,7,b);g.strokeStyle='#c9b27a';g.lineWidth=1;g.beginPath();g.ellipse(cx,cy,14,7,b,0,7);g.stroke()}
+  g.textAlign='center';g.font='600 11px Fredoka,sans-serif';
+  S.eggs.forEach((t,i)=>{const ex=x+rx*.02+i*20,ey=y+ry*.42,w=t<8?Math.sin(T*22)*.3:Math.sin(T*2+i)*.05;g.fillStyle='#fffaf0';ell(ex,ey,6,8,w);g.fillStyle='rgba(0,0,0,.1)';ell(ex+2,ey+2,2,4,w);g.fillStyle='#ffe9c4';g.fillText(Math.ceil(t)+' s',ex,ey-13)});
+  for(let i=0;i<Math.min(S.ready,3);i++){const ax=x+rx*.55,ay=y-ry*.25+i*16,pu=.5+.5*Math.sin(T*6+i);g.fillStyle=`rgba(255,207,58,${.2+.25*pu})`;ell(ax,ay,16,9);antSide(ax,ay,0,true,.6,0,null)}
 }
 function roomStuff(k,x,y,rx,ry){
   if(k==='despensa'){
@@ -304,10 +302,12 @@ function panel(k,msg){
   else if(k==='despensa')h+=`<p>Migas: ${S.store.miga} · Azúcar: ${S.store.azucar} · Pipas: ${S.store.pipa}</p>`;
   else if(k==='cuarto'){h+=`<p>Aquí Hormi duerme y recupera todas las vidas.</p>`;b+=`<button data-r="dormir">Dormir</button>`}
   else if(k==='guarderia'){
-    const full=S.helpers>=4&&S.cons>=2&&S.war>=2;
-    if(full)h+='<p>El hormiguero ya tiene todas las hormigas que caben: 4 recolectoras, 2 constructoras y 2 guerreras.</p>';
-    else if(S.egg>=3){h+=`<p>${msg?'':'¡El capullo está a punto de abrirse! ¿Qué hormiga será? '}Recolectora: busca comida. Constructora: excava salas. Guerrera: espanta enemigos.</p>`;b+=`<button data-r="rec" ${S.helpers>=4?'disabled':''}>Recolectora</button><button data-r="cons" ${S.cons>=2?'disabled':''}>Constructora</button><button data-r="war" ${S.war>=2?'disabled':''}>Guerrera</button>`}
-    else{h+=`<p>Ahora es ${['un huevo pequeño','un huevo grande','una larva'][S.egg]}. Cada vez que le das 2 comidas de la despensa, crece. ${tot()<2?'<br>Necesitas 2 comidas en la despensa.':''}</p><p>Recolectoras: ${S.helpers} de 4 · Constructoras: ${S.cons} de 2 · Guerreras: ${S.war} de 2</p>`;b+=`<button data-r="feed" ${tot()<2?'disabled':''}>Dar de comer</button>`}
+    const n=S.helpers+S.cons+S.war;
+    if(S.ready>0){h+=`<p>${S.ready===1?'¡Ha nacido una hormiga!':'¡Han nacido '+S.ready+' hormigas!'} ¿Qué será? Recolectora: busca comida. Constructora: excava salas. Guerrera: espanta enemigos.</p>`;b+=`<button data-r="rec" ${S.helpers>=4?'disabled':''}>Recolectora</button><button data-r="cons" ${S.cons>=2?'disabled':''}>Constructora</button><button data-r="war" ${S.war>=2?'disabled':''}>Guerrera</button>`}
+    else if(S.eggs.length)h+=`<p>Hay ${S.eggs.length===1?'un huevo':S.eggs.length+' huevos'}. Cuando eclosione${S.eggs.length===1?'':'n'}, elegirás qué hormiga será.</p>`;
+    else if(n>=8)h+='<p>El hormiguero ya tiene todas las hormigas que caben.</p>';
+    else h+='<p>Pronto aparecerá un huevo nuevo.</p>';
+    h+=`<p>Recolectoras ${S.helpers} de 4 · Constructoras ${S.cons} de 2 · Guerreras ${S.war} de 2</p>`;
   }
   else if(k==='reina'){h+=`<p>La reina cambia estrellas por mejoras. Tienes ${S.stars} ★.</p>`;UPG.forEach(u=>{if(S.up[u.k]<u.max)b+=`<button data-r="up-${u.k}" ${S.stars<2?'disabled':''}>${u.n} (2 ★)</button>`})}
   else if(k==='gran')h+=`<p>Trofeos: ${S.ndone} misiones cumplidas y ${S.stars} ★. Ayudantes: ${S.helpers} recolectoras, ${S.cons} constructoras y ${S.war} guerreras.</p>`;
@@ -327,10 +327,9 @@ $('inbar').addEventListener('click',e=>{
   if(a==='salir'){$('inbar').hidden=true;scene='out';home();return}
   let m='';
   if(a==='dormir'){hearts=maxH();S.c.sleep++;sleepT=2.5;m='Hormi ha dormido. ¡Tiene todas las vidas!'}
-  else if(a==='feed'&&tot()>=2&&S.egg<3){for(let i=0;i<2;i++){const k=KEYS.reduce((x,y)=>S.store[y]>S.store[x]?y:x);S.store[k]--}S.egg++;S.c.feed++;m=S.egg>=3?'¡Se ha formado un capullo! Elige qué hormiga será.':'¡Ñam! La cría ha crecido.'}
-  else if(a==='rec'&&S.egg>=3&&S.helpers<4){S.helpers++;S.egg=0;S.c.hatch++;m='¡Ha nacido una recolectora! Saldrá contigo a buscar comida.';bip(880,.15)}
-  else if(a==='cons'&&S.egg>=3&&S.cons<2){S.cons++;S.egg=0;S.c.hatch++;m=`¡Ha nacido una constructora! Ya está excavando ${S.cons===1?'la sala de la reina':'el gran almacén'}.`;bip(880,.15)}
-  else if(a==='war'&&S.egg>=3&&S.war<2){S.war++;S.egg=0;S.c.hatch++;m='¡Ha nacido una guerrera! Irá contigo y espantará a los enemigos.';bip(880,.15)}
+  else if(a==='rec'&&S.ready>0&&S.helpers<4){S.helpers++;S.ready--;S.c.hatch++;m='¡Ha nacido una recolectora! Saldrá contigo a buscar comida.';bip(880,.15)}
+  else if(a==='cons'&&S.ready>0&&S.cons<2){S.cons++;S.ready--;S.c.hatch++;m=`¡Ha nacido una constructora! Ya está excavando ${S.cons===1?'la sala de la reina':'el gran almacén'}.`;bip(880,.15)}
+  else if(a==='war'&&S.ready>0&&S.war<2){S.war++;S.ready--;S.c.hatch++;m='¡Ha nacido una guerrera! Irá contigo y espantará a los enemigos.';bip(880,.15)}
   else if(a.startsWith('up-')){const u=UPG.find(o=>'up-'+o.k===a);if(u&&S.stars>=2&&S.up[u.k]<u.max){S.stars-=2;S.up[u.k]++;if(u.k==='vida')hearts++;m=u.k==='vida'?'La reina te da una vida más.':u.k==='vel'?'¡Hormi ahora corre más!':'El escudo de las mariposas dura más.'}}
   save();checkM();panel(hin.node,m);
 });
@@ -349,6 +348,12 @@ function mv(o,t,step){const a=Math.atan2(t.y-o.y,t.x-o.x);o.x+=Math.cos(a)*step;
 function edge(){const s=Math.floor(rnd(0,4));return s===0?{x:rnd(0,W),y:TOP-10}:s===1?{x:W+20,y:rnd(TOP,H)}:s===2?{x:rnd(0,W),y:H+20}:{x:-20,y:rnd(TOP,H)}}
 function freeSpot(){for(let k=0;k<25;k++){const p={x:rnd(24,W-24),y:rnd(TOP+20,H-24)};if(dist(p,nest)>90&&dist(p,rival)>75)return p}return{x:W*.8,y:H*.3}}
 function pickType(){const l=S.act.map(a=>mission(a.i)[0]).filter(t=>KEYS.includes(t));const a=l.length?l:KEYS;return a[Math.floor(rnd(0,a.length))]}
+let eggSave=0;
+function tickEggs(dt){
+  if(S.helpers+S.cons+S.war+S.eggs.length+S.ready<8&&S.eggs.length<3){S.eggT-=dt;if(S.eggT<=0){S.eggT=40;S.eggs.push(S.c.hatch?45:30);toast('¡Ha aparecido un huevo en la guardería!');bip(600,.1)}}
+  for(let i=S.eggs.length-1;i>=0;i--){S.eggs[i]-=dt;if(S.eggs[i]<=0){S.eggs.splice(i,1);S.ready++;save();toast('¡Ha eclosionado un huevo! Entra en la guardería y elige qué hormiga será.');bip(880,.12);setTimeout(()=>bip(1175,.15),120);if(scene==='in'&&hin.node==='guarderia'&&!hin.route)panel('guarderia')}}
+  eggSave+=dt;if(eggSave>5){eggSave=0;save()}
+}
 function addFood(k){S.c[k]++;S.store[k]++;S.xp++}
 function makeHelpers(){helpers=[];guards=[];for(let i=0;i<S.helpers;i++)helpers.push({x:nest.x+rnd(-25,25),y:nest.y+rnd(20,40),a:0,walk:0,carry:null});for(let i=0;i<S.war;i++)guards.push({x:nest.x+(i?30:-30),y:nest.y+50,a:0,walk:0,side:i?1:-1})}
 function home(){hm.x=nest.x;hm.y=nest.y+nest.r+26;hm.a=Math.PI/2;hm.carry=[];hm.inv=1.5;tgx=null;flies=[];makeHelpers();spiders.forEach(p=>{if(dist(p,nest)<190){const e=edge();p.x=e.x;p.y=e.y}})}
@@ -462,7 +467,7 @@ function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sleepT=Math.max(0,sleepT-dt);
   if(!paused&&scene==='out')upd(dt);
   else if(!paused&&scene==='in'&&hin.route){hin.d+=120*dt;if(along(hin.route.map(spot),hin.d).done){hin.node=hin.dest;hin.route=null;hin.carry=null;arrive(hin.node)}}
-  if(!paused&&scene!=='start'){checkM();
+  if(!paused&&scene!=='start'){tickEggs(dt);checkM();
     if(lvl()>shownL){const L=lvl();toast(`¡Hormi ha crecido! Ya es nivel ${L}.`+(cap()>(shownL>=5?3:shownL>=3?2:1)?` Ahora puede llevar ${cap()} cosas a la vez.`:''));shownL=L;save()}}
   for(let i=pops.length-1;i>=0;i--){pops[i].t+=dt*1.2;if(pops[i].t>1)pops.splice(i,1)}
   draw();hud();requestAnimationFrame(loop);
@@ -476,7 +481,7 @@ const startHTML=()=>`<h1>Hormi</h1><p><b>La hormiga que crece.</b></p><ul>
 <li>Coge <b>migas de pan</b>, <b>azúcar</b> y <b>cáscaras de pipa</b> y llévalas a su casa.</li>
 <li>Cuidado con las <b>arañas</b>, las <b>moscas</b> y las <b>hormigas rojas</b> del hormiguero rival.</li>
 <li>Las <b>mariposas</b> son amigas: si las tocas, te protegen un rato.</li>
-<li>Entra en el hormiguero y visita las salas: duerme, cuida los huevos de la guardería para que nazcan <b>recolectoras</b>, <b>constructoras</b> o <b>guerreras</b> y pide mejoras a la reina.</li></ul>
+<li>Entra en el hormiguero y visita las salas: duerme, pide mejoras a la reina y mira la guardería. Allí aparecen huevos y, cuando eclosionan, eliges si la hormiga es <b>recolectora</b>, <b>constructora</b> o <b>guerrera</b>.</li></ul>
 ${S.xp?`<p>Hormi va por el nivel ${lvl()} y lleva ${S.ndone} misiones cumplidas.</p>`:''}<button data-a="play">¡Jugar!</button>`;
 function misHTML(){
   fill();
