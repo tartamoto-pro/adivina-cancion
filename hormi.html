@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hormi</title>
+<link rel="manifest" href="hormi.webmanifest">
+<link rel="icon" href="hormi-icon-192.png">
+<link rel="apple-touch-icon" href="hormi-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hormi">
+<meta name="theme-color" content="#62a83a">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <meta name="claude:search" content="Juego infantil de una hormiga llamada Hormi. Fuera del hormiguero se ve desde arriba: tocas la pantalla para moverla, recoge migas, azúcar y cáscaras de pipa y esquiva arañas, moscas y hormigas rojas; las mariposas la protegen. Dentro del hormiguero se ve de lado y se puede visitar cada sala: dormir, cuidar larvas para que nazcan ayudantes y cambiar estrellas por mejoras con la reina. Tiene muchas misiones que van subiendo de dificultad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
@@ -110,6 +117,9 @@ function checkM(){
 }
 
 /* ---------- sonido ---------- */
+let ip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;const b=document.getElementById('instB');if(b)b.hidden=false});
+const iosTip=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
 let ac=null;
 function bip(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
@@ -482,7 +492,7 @@ const startHTML=()=>`<h1>Hormi</h1><p><b>La hormiga que crece.</b></p><ul>
 <li>Cuidado con las <b>arañas</b>, las <b>moscas</b> y las <b>hormigas rojas</b> del hormiguero rival.</li>
 <li>Las <b>mariposas</b> son amigas: si las tocas, te protegen un rato.</li>
 <li>Entra en el hormiguero y visita las salas: duerme, pide mejoras a la reina y mira la guardería. Allí aparecen huevos y, cuando eclosionan, eliges si la hormiga es <b>recolectora</b>, <b>constructora</b> o <b>guerrera</b>.</li></ul>
-${S.xp?`<p>Hormi va por el nivel ${lvl()} y lleva ${S.ndone} misiones cumplidas.</p>`:''}<button data-a="play">¡Jugar!</button>`;
+${S.xp?`<p>Hormi va por el nivel ${lvl()} y lleva ${S.ndone} misiones cumplidas.</p>`:''}<button data-a="play">¡Jugar!</button> <button data-a="install" id="instB" ${ip?'':'hidden'}>Poner icono en el móvil</button>${iosTip?'<p class="hint">Para tener el icono en el iPhone: botón Compartir y luego «Añadir a pantalla de inicio».</p>':''}`;
 function misHTML(){
   fill();
   return '<h2>Misiones</h2>'+S.act.map(a=>{const[t,n]=mission(a.i),v=prog(a);return `<div class="m"><b>${MT[t].t(n)}</b><span>${v} de ${n}</span><div class="bar"><i style="width:${v/n*100}%"></i></div></div>`}).join('')
@@ -492,6 +502,7 @@ const reviveHTML=()=>`<h2>¡Uy, han pillado a Hormi!</h2><p>Hormi vuelve a casa 
 
 $('ov').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;bip(520,.06);
   if(a==='play'){if(scene==='start'){scene='out';makeHelpers()}$('hud').hidden=false;hide()}
+  else if(a==='install'){if(ip){ip.prompt();ip=null}e.target.hidden=true}
   else if(a==='close')hide();
   else if(a==='revive'){hearts=maxH();if(scene==='out')home();hide()}
 });
