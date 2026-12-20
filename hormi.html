@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hormi</title>
-<meta name="claude:search" content="Juego infantil de una hormiga llamada Hormi. Fuera del hormiguero se ve desde arriba: tocas la pantalla para moverla, recoge migas, azúcar y cáscaras de pipa y esquiva arañas, moscas y hormigas rojas; las mariposas la protegen. Dentro del hormiguero se ve de lado, con despensa y salas que se abren al subir de nivel. Tiene misiones y la hormiga crece.">
+<meta name="claude:search" content="Juego infantil de una hormiga llamada Hormi. Fuera del hormiguero se ve desde arriba: tocas la pantalla para moverla, recoge migas, azúcar y cáscaras de pipa y esquiva arañas, moscas y hormigas rojas; las mariposas la protegen. Dentro del hormiguero se ve de lado y se puede visitar cada sala: dormir, cuidar larvas para que nazcan ayudantes y cambiar estrellas por mejoras con la reina. Tiene muchas misiones que van subiendo de dificultad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
 <style>
@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3f7f26;font-family:Fr
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 button{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:14px;padding:10px 18px;min-height:44px;background:#ffcf3a;color:#3b2210;box-shadow:0 3px 0 #c9900f;cursor:pointer}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #c9900f}
+button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -25,26 +26,32 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;padding-top:max(10px,env(safe-area-inset-top))}
 .pill{background:rgba(255,255,255,.93);border-radius:99px;padding:6px 10px;font-weight:600;font-size:15px}
 #hearts{color:#e0243a;letter-spacing:2px}
+#stars{color:#b7791f}
 #bm{margin-left:auto;padding:8px 14px}
-#toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translateX(-50%);background:#3b2210;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;width:max-content;max-width:90vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translateX(-50%);background:#3b2210;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;width:max-content;max-width:90vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5}
 #toast.on{opacity:1}
-#inbar{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(30,16,6,.9);color:#ffe9c4;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
-#inmsg{margin:0;font-size:16px;line-height:1.4;white-space:pre-line}
+#inbar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(30,16,6,.92);color:#ffe9c4;text-align:center}
+#inbar h3{margin:0 0 2px;font-size:20px;color:#ffcf3a}
+#inbar p{margin:0 0 8px;font-size:15px;line-height:1.35}
+#inbar .msg{color:#fff;font-weight:600}
+#inbar .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#inbar .btns button{font-size:15px;padding:8px 14px}
+#inbar .btns .go{background:#8fd14f;box-shadow:0 3px 0 #4f8a22}
 </style>
-<div id="hud" hidden><span class="pill" id="hearts"></span><span class="pill" id="lv"></span><span class="pill" id="carry"></span><button id="bm">Misiones</button></div>
+<div id="hud" hidden><span class="pill" id="hearts"></span><span class="pill" id="lv"></span><span class="pill" id="stars"></span><span class="pill" id="carry"></span><button id="bm">Misiones</button></div>
 <div id="toast"></div>
-<div id="inbar" hidden><p id="inmsg"></p><button id="out">¡A por más comida!</button></div>
+<div id="inbar" hidden></div>
 
 <style>
-#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,40,10,.55);padding:16px}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,40,10,.55);padding:16px;z-index:6}
 .card{background:#fff;border-radius:22px;padding:22px;max-width:420px;width:100%;max-height:90dvh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .card h1{font-size:52px;line-height:1.05;margin:0 0 2px}
 .card h2{font-size:28px;line-height:1.1;margin:0 0 12px}
 .card p,.card li{font-size:16px;line-height:1.45}
 .card ul{padding-left:20px}
+.card .hint{font-size:14px;color:#6b5540}
 .m{margin:14px 0}.m b{display:block;font-weight:600}
 .bar{height:12px;background:#eee2cf;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:#5aa036}
-.ok{color:#2f7d1d;font-weight:700}
 </style>
 <div id="ov"><div class="card" id="card"></div></div>
 
@@ -53,31 +60,63 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getElementById(id);
 let W=0,H=0,R=1,bgOut=null,bgIn=null;
 const nest={x:0,y:0,r:26},rival={x:0,y:0};
-const S={xp:0,got:{miga:0,azucar:0,pipa:0},store:{miga:0,azucar:0,pipa:0},streak:0,round:0,done:[0,0,0,0]};
 const KEYS=['miga','azucar','pipa'];
-const NAMES={miga:'migas de pan',azucar:'terrones de azúcar',pipa:'cáscaras de pipa'};
-const tgt=()=>10+5*S.round,stg=()=>5+2*S.round;
+const S={xp:0,store:{miga:0,azucar:0,pipa:0},c:{miga:0,azucar:0,pipa:0,robbed:0,butt:0,sleep:0,feed:0,queen:0,fullmax:0,scare:0,hatch:0},streak:0,stars:0,ndone:0,next:0,act:[],helpers:0,cons:0,war:0,egg:0,up:{vida:0,vel:0,esc:0}};
 const lvl=()=>Math.min(8,1+Math.floor(S.xp/5));
 const cap=()=>lvl()>=5?3:lvl()>=3?2:1;
 const size=()=>1+0.09*(lvl()-1);
+const diff=()=>Math.floor(S.ndone/10);
+const maxH=()=>3+S.up.vida;
+const tot=()=>S.store.miga+S.store.azucar+S.store.pipa;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let scene='start',paused=true,hearts=3,T=0,fullT=0,tapT=-9;
+let scene='start',paused=true,hearts=3,T=0,fullT=0,tapT=-9,shownL=1,sleepT=0;
 const hm={x:0,y:0,a:Math.PI/2,carry:[],inv:0,shield:0,walk:0};
-let foods=[],spiders=[],flies=[],reds=[],butts=[],pops=[];
-let tgx=null,tgy=null,drag=false,inAnim=null;
+let foods=[],spiders=[],flies=[],reds=[],butts=[],pops=[],helpers=[],guards=[];
+let tgx=null,tgy=null,drag=false;
 const keys={};
 let tFood=0,tSp=2,tFly=7,tRed=9,tBut=12;
 const TOP=72;
+
+/* ---------- misiones ---------- */
+const MT={
+  miga:{t:n=>`Recoge ${n} migas de pan`,v:()=>S.c.miga},
+  azucar:{t:n=>`Recoge ${n} terrones de azúcar`,v:()=>S.c.azucar},
+  pipa:{t:n=>`Recoge ${n} cáscaras de pipa`,v:()=>S.c.pipa},
+  streak:{t:n=>`Lleva ${n} comidas seguidas a casa sin que te pille una araña ni te robe una mosca`,v:()=>S.streak,abs:1},
+  robbed:{t:n=>n===1?'Quítale la comida a una hormiga roja':`Quítale la comida a ${n} hormigas rojas`,v:()=>S.c.robbed},
+  butt:{t:n=>n===1?'Toca una mariposa':`Toca ${n} mariposas`,v:()=>S.c.butt},
+  sleep:{t:()=>'Lleva a Hormi a dormir a su cuarto (entra en el hormiguero)',v:()=>S.c.sleep},
+  feed:{t:n=>`Da de comer ${n===1?'una vez':n+' veces'} a las crías de la guardería`,v:()=>S.c.feed},
+  hatch:{t:n=>n===1?'Haz que nazca una hormiga en la guardería':`Haz que nazcan ${n} hormigas en la guardería`,v:()=>S.c.hatch},
+  cons:{t:n=>n===1?'Consigue una hormiga constructora':`Consigue ${n} hormigas constructoras`,v:()=>S.cons,abs:1},
+  war:{t:n=>n===1?'Consigue una hormiga guerrera':`Consigue ${n} hormigas guerreras`,v:()=>S.war,abs:1},
+  rec:{t:n=>n===1?'Consigue una hormiga recolectora':`Consigue ${n} hormigas recolectoras`,v:()=>S.helpers,abs:1},
+  full:{t:n=>`Lleva ${n} cosas a la vez a casa`,v:()=>S.c.fullmax,abs:1},
+  scare:{t:n=>n===1?'Con el escudo de mariposa, haz huir a una araña':`Con el escudo de mariposa, haz huir a ${n} arañas`,v:()=>S.c.scare},
+  level:{t:n=>`Haz que Hormi llegue al nivel ${n}`,v:lvl,abs:1},
+  queen:{t:()=>'Visita a la reina en su sala',v:()=>S.c.queen}
+};
+const LIST=[['miga',3],['azucar',3],['pipa',3],['sleep',1],['butt',1],['feed',1],['streak',3],['miga',5],['hatch',1],['robbed',1],['azucar',5],['cons',1],['queen',1],['pipa',5],['full',2],['scare',1],['rec',1],['war',1],['streak',4],['miga',8],['butt',2],['cons',2],['azucar',8],['hatch',4],['pipa',8],['full',3],['streak',5],['scare',3],['level',6],['war',2],['rec',3],['miga',10],['azucar',10],['pipa',10]];
+const CYC=['miga','azucar','pipa','streak','robbed','butt','feed','scare'],CB={miga:10,azucar:10,pipa:10,streak:5,robbed:2,butt:2,feed:3,scare:3};
+function mission(i){if(i<LIST.length)return LIST[i];const k=i-LIST.length,t=CYC[k%CYC.length],r=Math.floor(k/CYC.length)+1;return[t,CB[t]+r*(t==='streak'?1:2)]}
+function prog(a){const[t,n]=mission(a.i),m=MT[t];return Math.max(0,Math.min(n,m.abs?m.v():m.v()-a.base))}
+function fill(){while(S.act.length<3){const[t]=mission(S.next);S.act.push({i:S.next,base:MT[t].abs?0:MT[t].v()});S.next++}}
+function checkM(){
+  fill();const got=[];
+  S.act=S.act.filter(a=>{const[t,n]=mission(a.i);if(prog(a)>=n){got.push(MT[t].t(n));return false}return true});
+  if(got.length){S.ndone+=got.length;S.stars+=got.length;fill();save();toast('¡Misión cumplida! '+got.join(' · ')+'  +'+got.length+' ★');bip(660,.12);setTimeout(()=>bip(880,.12),130);setTimeout(()=>bip(1100,.2),260)}
+}
 
 /* ---------- sonido ---------- */
 let ac=null;
 function bip(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 /* ---------- guardar ---------- */
-function save(){try{localStorage.setItem('hormi-v1',JSON.stringify(S))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem('hormi-v1')||'null');if(d&&d.got)Object.assign(S,d)}catch(e){}}
+function save(){try{localStorage.setItem('hormi-v2',JSON.stringify(S))}catch(e){}}
+function merge(d){if(!d)return;for(const k in S){if(d[k]===undefined)continue;if(S[k]&&typeof S[k]==='object'&&!Array.isArray(S[k]))Object.assign(S[k],d[k]);else S[k]=d[k]}}
+function load(){try{const d=JSON.parse(localStorage.getItem('hormi-v2')||'null');if(d){merge(d);return}const o=JSON.parse(localStorage.getItem('hormi-v1')||'null');if(o&&o.store){S.xp=o.xp||0;Object.assign(S.store,o.store)}}catch(e){}}
 
 /* ---------- dibujo básico ---------- */
 function ell(x,y,rx,ry,r){g.beginPath();g.ellipse(x,y,rx,ry,r||0,0,7);g.fill()}
@@ -105,7 +144,7 @@ function ant(x,y,a,s,w,col,carry,hero){
   else if(typeof carry==='string')food(carry,18,0,.85,0);
   g.restore();
 }
-function antSide(x,y,ang,flip,s,w,carry,crown){
+function antSide(x,y,ang,flip,s,w,carry,crown,helm){
   g.save();g.translate(x,y);g.scale(flip?-1:1,1);g.rotate(ang);g.scale(s,s);
   g.strokeStyle='#2a170a';g.lineWidth=1.6;g.lineCap='round';
   for(let i=-1;i<=1;i++){const sw=Math.sin(w+i*2)*3;line([i*2.5,2],[i*5+sw*.5,7]);line([i*5+sw*.5,7],[i*7+sw,11])}
@@ -114,11 +153,12 @@ function antSide(x,y,ang,flip,s,w,carry,crown){
   g.fillStyle='rgba(255,255,255,.2)';ell(-12,-4,4,1.6);
   g.fillStyle='#fff';ell(11,-3,1.9,1.9);g.fillStyle='#000';ell(11.7,-3,.9,.9);
   if(crown){g.fillStyle='#ffcf3a';g.beginPath();g.moveTo(5,-6);g.lineTo(5,-12);g.lineTo(7.5,-9);g.lineTo(10,-13);g.lineTo(12.5,-9);g.lineTo(14,-12);g.lineTo(14,-6);g.closePath();g.fill()}
+  if(helm){g.fillStyle='#ffcf3a';g.beginPath();g.arc(9,-5,5.6,Math.PI,0);g.fill();g.fillRect(2.5,-5.6,14,1.8)}
   if(carry)food(carry,17,1,.8,0);
   g.restore();
 }
 function spider(p){
-  g.save();g.translate(p.x,p.y);g.rotate(p.a);const s=1.15+.08*S.round;g.scale(s,s);
+  g.save();g.translate(p.x,p.y);g.rotate(p.a);const s=1.15+.08*diff();g.scale(s,s);
   g.fillStyle='rgba(0,0,0,.18)';ell(0,4,17,13);
   g.strokeStyle='#151515';g.lineWidth=1.8;g.lineCap='round';
   for(let i=0;i<4;i++){const bx=4-i*3,o=1.5-i;for(const sd of[-1,1]){const sw=Math.sin(p.walk+i*1.7)*3*(i%2?1:-1)*sd;g.beginPath();g.moveTo(bx,sd*3);g.lineTo(bx+o*6+sw,sd*13);g.lineTo(bx+o*11+sw*1.5,sd*19);g.stroke()}}
@@ -185,18 +225,35 @@ function makeBg(){
   bgIn=c;
 }
 
+
+const SKY=.12;
 /* ---------- hormiguero por dentro ---------- */
-const SKY=.16;
-const PTS={E:[.5,SKY],J1:[.5,.28],J2:[.5,.52],J3:[.5,.74]};
+const PTS={E:[.5,SKY],J1:[.5,.22],J2:[.5,.43],J3:[.5,.61]};
 const ROOMS=[
-  {k:'despensa',n:'Despensa',x:.27,y:.42,rx:.2,ry:.075,lv:1},
-  {k:'cuarto',n:'Cuarto de Hormi',x:.73,y:.38,rx:.18,ry:.065,lv:1},
-  {k:'guarderia',n:'Guardería',x:.27,y:.64,rx:.19,ry:.065,lv:3},
-  {k:'reina',n:'Sala de la reina',x:.72,y:.63,rx:.2,ry:.075,lv:5},
-  {k:'gran',n:'Gran almacén',x:.5,y:.85,rx:.28,ry:.07,lv:7}];
-const TUN=[['E','J1',1],['J1','despensa',1],['J1','cuarto',1],['J1','J2',3],['J2','guarderia',3],['J2','reina',5],['J2','J3',7],['J3','gran',7]];
+  {k:'despensa',n:'Despensa',art:'la despensa',x:.27,y:.33,rx:.2,ry:.065,c:0},
+  {k:'cuarto',n:'Cuarto de Hormi',art:'el cuarto de Hormi',x:.73,y:.31,rx:.18,ry:.06,c:0},
+  {k:'guarderia',n:'Guardería',art:'la guardería',x:.27,y:.52,rx:.2,ry:.065,c:0},
+  {k:'reina',n:'Sala de la reina',art:'la sala de la reina',x:.72,y:.52,rx:.2,ry:.07,c:1},
+  {k:'gran',n:'Gran almacén',art:'el gran almacén',x:.5,y:.7,rx:.26,ry:.06,c:2}];
+const TUN=[['E','J1',0],['J1','despensa',0],['J1','cuarto',0],['J1','J2',0],['J2','guarderia',0],['J2','reina',1],['J2','J3',2],['J3','gran',2]];
+const PAR={J1:'E',despensa:'J1',cuarto:'J1',J2:'J1',guarderia:'J2',reina:'J2',J3:'J2',gran:'J3'};
+const isOpen=c=>S.cons>=c;
 function P(k){const r=ROOMS.find(o=>o.k===k),p=r?[r.x,r.y]:PTS[k];return[p[0]*W,p[1]*H]}
-const rxOf=r=>Math.min(r.rx*W,150),ryOf=r=>Math.max(r.ry*H,34);
+const rxOf=r=>Math.min(r.rx*W,150),ryOf=r=>Math.max(r.ry*H,30);
+function anc(n){const a=[n];while(PAR[n]){n=PAR[n];a.push(n)}return a}
+function route(a,b){const A=anc(a),B=anc(b),l=A.find(n=>B.includes(n));return[...A.slice(0,A.indexOf(l)+1),...B.slice(0,B.indexOf(l)).reverse()]}
+function spot(n){const r=ROOMS.find(o=>o.k===n),p=P(n);return r?[p[0]-rxOf(r)*.4,p[1]+ryOf(r)*.35]:p}
+function along(pts,d){let ang=0,flip=false;for(let i=0;i<pts.length-1;i++){const A=pts[i],B=pts[i+1],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;flip=dx<-.1;ang=flip?Math.atan2(dy,-dx):Math.atan2(dy,dx);if(d<=l)return{x:A[0]+dx*d/l,y:A[1]+dy*d/l,ang,flip,done:false};d-=l}const L=pts[pts.length-1];return{x:L[0],y:L[1],ang:0,flip:false,done:true}}
+const hin={node:'E',route:null,d:0,carry:null,dest:null,msg:''};
+const missing=r=>{const f=r.c-S.cons;return f===1?'falta 1 constructora':'faltan '+f+' constructoras'};
+
+function nursery(x,y,rx,ry){
+  for(let i=0;i<3;i++){g.fillStyle='#fbf4e4';ell(x+rx*.15+i*13,y+ry*.5,4,5.5);g.fillStyle='rgba(0,0,0,.1)';ell(x+rx*.15+i*13+1.5,y+ry*.5+1,1.5,3)}
+  const cx=x-rx*.05,cy=y+ry*.42,b=Math.sin(T*2)*.08;
+  if(S.egg<2){const s=S.egg?1.35:1;g.fillStyle='#fffaf0';ell(cx,cy,6*s,8*s,b);g.fillStyle='rgba(0,0,0,.1)';ell(cx+2*s,cy+2*s,2*s,4*s)}
+  else if(S.egg===2){g.fillStyle='#fbf4e4';ell(cx,cy,13,6,b);g.strokeStyle='rgba(0,0,0,.15)';g.lineWidth=1;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(cx+k*4,cy-5);g.lineTo(cx+k*4,cy+5);g.stroke()}g.fillStyle='#3b2210';ell(cx+12,cy-1,2,2)}
+  else{const pu=.5+.5*Math.sin(T*6);g.fillStyle=`rgba(255,207,58,${.25+.25*pu})`;ell(cx,cy,18,12);g.fillStyle='#e8d6a8';ell(cx,cy,14,7,b);g.strokeStyle='#c9b27a';g.lineWidth=1;g.beginPath();g.ellipse(cx,cy,14,7,b,0,7);g.stroke()}
+}
 function roomStuff(k,x,y,rx,ry){
   if(k==='despensa'){
     const it=[],m=Math.max(...KEYS.map(q=>Math.min(S.store[q],16)));
@@ -204,37 +261,79 @@ function roomStuff(k,x,y,rx,ry){
     const per=Math.max(5,Math.floor(rx*1.5/11));
     it.forEach((q,i)=>{const c=i%per,row=Math.floor(i/per),iy=y+ry*.55-row*8;if(iy<y-ry*.55)return;food(q,x-(per-1)*5.5+c*11+(row%2)*4,iy,.8,i)});
   }else if(k==='cuarto'){
-    g.fillStyle='#5aa036';ell(x+rx*.25,y+ry*.45,rx*.45,ry*.28,-.08);g.strokeStyle='#3d7a22';g.lineWidth=1.5;line([x+rx*.25-rx*.4,y+ry*.47],[x+rx*.25+rx*.4,y+ry*.43]);
-    g.fillStyle='#7fd0ff';ell(x-rx*.45,y+ry*.5,6,6);
-  }else if(k==='guarderia'){
-    for(let i=0;i<5;i++){g.fillStyle='#fbf4e4';ell(x-rx*.55+i*rx*.27,y+ry*.45,7,4.5,.3*Math.sin(T*2+i));g.fillStyle='rgba(0,0,0,.12)';ell(x-rx*.55+i*rx*.27+2,y+ry*.45,2,3)}
-  }else if(k==='reina'){
-    antSide(x,y+ry*.25,0,true,1.7,T*2,null,true);
-  }else if(k==='gran'){
-    for(let r=0;r<4;r++)for(let i=0;i<6-r;i++)food('azucar',x-(5-r)*6+i*12,y+ry*.5-r*11,1,0);
-  }
+    g.fillStyle='#5aa036';ell(x+rx*.3,y+ry*.45,rx*.42,ry*.28,-.08);g.strokeStyle='#3d7a22';g.lineWidth=1.5;line([x+rx*.3-rx*.38,y+ry*.47],[x+rx*.3+rx*.38,y+ry*.43]);
+    g.fillStyle='#7fd0ff';ell(x+rx*.75,y-ry*.2,5,6);
+    if(sleepT>0){g.font='700 16px Fredoka,sans-serif';g.textAlign='center';for(let i=0;i<3;i++){const t=(T*.8+i/3)%1;g.globalAlpha=1-t;g.fillStyle='#fff';g.fillText('z',x-rx*.3+t*18,y-t*30)}g.globalAlpha=1}
+  }else if(k==='guarderia')nursery(x,y,rx,ry);
+  else if(k==='reina')antSide(x+rx*.2,y+ry*.25,0,true,1.7,T*2,null,true);
+  else if(k==='gran'){for(let r=0;r<4;r++)for(let i=0;i<6-r;i++)food('azucar',x+rx*.1-(5-r)*6+i*12,y+ry*.5-r*11,1,0)}
 }
 function drawIn(){
-  g.drawImage(bgIn,0,0,W,H);
-  const L=lvl();g.lineCap='round';
-  for(const[a,b,lv]of TUN){const A=P(a),B=P(b);
-    if(L>=lv){g.strokeStyle='#26150a';g.lineWidth=26;line(A,B);g.strokeStyle='#3e2614';g.lineWidth=18;line(A,B)}
+  g.drawImage(bgIn,0,0,W,H);g.lineCap='round';
+  for(const[a,b,c]of TUN){const A=P(a),B=P(b);
+    if(isOpen(c)){g.strokeStyle='#26150a';g.lineWidth=26;line(A,B);g.strokeStyle='#3e2614';g.lineWidth=18;line(A,B)}
     else{g.setLineDash([6,8]);g.strokeStyle='rgba(255,230,190,.25)';g.lineWidth=2;line(A,B);g.setLineDash([])}}
   g.textAlign='center';g.font='600 14px Fredoka,sans-serif';
-  for(const r of ROOMS){const[x,y]=P(r.k),rx=rxOf(r),ry=ryOf(r),open=L>=r.lv;
-    if(open){g.fillStyle='#26150a';ell(x,y,rx+5,ry+5);g.fillStyle='#3e2614';ell(x,y,rx,ry);roomStuff(r.k,x,y,rx,ry)}
+  for(const r of ROOMS){const[x,y]=P(r.k),rx=rxOf(r),ry=ryOf(r),o=isOpen(r.c);
+    if(o){g.fillStyle='#26150a';ell(x,y,rx+5,ry+5);g.fillStyle='#3e2614';ell(x,y,rx,ry);roomStuff(r.k,x,y,rx,ry)}
     else{g.setLineDash([6,8]);g.strokeStyle='rgba(255,230,190,.3)';g.lineWidth=2;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.stroke();g.setLineDash([])}
-    g.fillStyle=open?'#ffe9c4':'rgba(255,233,196,.5)';g.fillText(open?r.n:r.n+' · nivel '+r.lv,x,y-ry-9);
+    g.fillStyle=o?'#ffe9c4':'rgba(255,233,196,.55)';g.fillText(o?r.n:r.n+' · '+missing(r),x,y-ry-9);
   }
-  if(inAnim){
-    const pts=[P('E'),P('J1'),P('despensa')];pts[2]=[pts[2][0]+12,pts[2][1]+ryOf(ROOMS[0])*.15];
-    let d=inAnim.t*110,i=0,x=pts[0][0],y=pts[0][1],ang=Math.PI/2,flip=false,moving=true;
-    for(i=0;i<pts.length-1;i++){const A=pts[i],B=pts[i+1],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy);flip=dx<-0.1;ang=flip?Math.atan2(dy,-dx):Math.atan2(dy,dx);
-      if(d<=l){x=A[0]+dx*d/l;y=A[1]+dy*d/l;break}d-=l;x=B[0];y=B[1]}
-    if(i>=pts.length-1){moving=false;ang=0;flip=false;if(!inAnim.dropped){inAnim.dropped=1;bip(520,.08);setTimeout(()=>bip(780,.12),90)}}
-    antSide(x,y-4,ang,flip,size(),moving?inAnim.t*12:0,moving?inAnim.carry:null);
-  }
+  for(let i=0;i<S.cons;i++){const A=P(i?'J2':'J1'),B=P(i?'J3':'J2'),u=(T*.12+i*.4)%2,f=u<1?u:2-u;antSide(A[0],A[1]+(B[1]-A[1])*f,f===u?Math.PI/2:-Math.PI/2,false,.75,T*12,null,false,true)}
+  let p;
+  if(hin.route)p=along(hin.route.map(spot),hin.d);else{const s=spot(hin.node);p={x:s[0],y:s[1],ang:0,flip:false,done:true}}
+  antSide(p.x,p.y-4,p.ang,p.flip,size(),hin.route?T*12:0,hin.route?hin.carry:null);
+  g.font='700 12px Fredoka,sans-serif';g.lineWidth=3;g.strokeStyle='rgba(40,20,5,.7)';g.strokeText('Hormi',p.x,p.y-22*size());g.fillStyle='#fff';g.fillText('Hormi',p.x,p.y-22*size());
 }
+function goTo(k){
+  if(hin.route)return;
+  if(k===hin.node){arrive(k);return}
+  hin.route=route(hin.node,k);hin.d=0;hin.dest=k;
+  const r=ROOMS.find(o=>o.k===k);panel(null,r?'Hormi va a '+r.art+'…':'');
+}
+function arrive(k){
+  if(k==='reina'){S.c.queen++;save()}
+  const m=hin.msg;hin.msg='';panel(ROOMS.some(o=>o.k===k)?k:null,m);
+}
+const UPG=[{k:'vida',n:'Una vida más',max:2},{k:'vel',n:'Más rápida',max:3},{k:'esc',n:'Escudo más largo',max:2}];
+function panel(k,msg){
+  const r=ROOMS.find(o=>o.k===k);let h='',b='';
+  if(r)h+=`<h3>${r.n}</h3>`;
+  if(msg)h+=`<p class="msg">${msg}</p>`;
+  if(!r)h+='<p>Toca una sala del hormiguero para que Hormi vaya.</p>';
+  else if(k==='despensa')h+=`<p>Migas: ${S.store.miga} · Azúcar: ${S.store.azucar} · Pipas: ${S.store.pipa}</p>`;
+  else if(k==='cuarto'){h+=`<p>Aquí Hormi duerme y recupera todas las vidas.</p>`;b+=`<button data-r="dormir">Dormir</button>`}
+  else if(k==='guarderia'){
+    const full=S.helpers>=4&&S.cons>=2&&S.war>=2;
+    if(full)h+='<p>El hormiguero ya tiene todas las hormigas que caben: 4 recolectoras, 2 constructoras y 2 guerreras.</p>';
+    else if(S.egg>=3){h+=`<p>${msg?'':'¡El capullo está a punto de abrirse! ¿Qué hormiga será? '}Recolectora: busca comida. Constructora: excava salas. Guerrera: espanta enemigos.</p>`;b+=`<button data-r="rec" ${S.helpers>=4?'disabled':''}>Recolectora</button><button data-r="cons" ${S.cons>=2?'disabled':''}>Constructora</button><button data-r="war" ${S.war>=2?'disabled':''}>Guerrera</button>`}
+    else{h+=`<p>Ahora es ${['un huevo pequeño','un huevo grande','una larva'][S.egg]}. Cada vez que le das 2 comidas de la despensa, crece. ${tot()<2?'<br>Necesitas 2 comidas en la despensa.':''}</p><p>Recolectoras: ${S.helpers} de 4 · Constructoras: ${S.cons} de 2 · Guerreras: ${S.war} de 2</p>`;b+=`<button data-r="feed" ${tot()<2?'disabled':''}>Dar de comer</button>`}
+  }
+  else if(k==='reina'){h+=`<p>La reina cambia estrellas por mejoras. Tienes ${S.stars} ★.</p>`;UPG.forEach(u=>{if(S.up[u.k]<u.max)b+=`<button data-r="up-${u.k}" ${S.stars<2?'disabled':''}>${u.n} (2 ★)</button>`})}
+  else if(k==='gran')h+=`<p>Trofeos: ${S.ndone} misiones cumplidas y ${S.stars} ★. Ayudantes: ${S.helpers} recolectoras, ${S.cons} constructoras y ${S.war} guerreras.</p>`;
+  b+='<button class="go" data-r="salir">Salir a buscar comida</button>';
+  $('inbar').innerHTML=h+`<div class="btns">${b}</div>`;$('inbar').hidden=false;
+}
+function enterIn(){
+  const n=hm.carry.length,first=hm.carry[0];
+  if(n){hm.carry.forEach(addFood);S.streak+=n;S.c.fullmax=Math.max(S.c.fullmax,n);bip(520,.08);setTimeout(()=>bip(780,.12),90)}
+  hm.carry=[];save();
+  scene='in';tgx=null;drag=false;
+  hin.node='E';hin.route=null;hin.carry=first||null;hin.msg=n?`Hormi ha guardado ${n} ${n===1?'cosa':'cosas'} en la despensa.`:'';
+  goTo(n?'despensa':'J1');
+}
+$('inbar').addEventListener('click',e=>{
+  const a=e.target.closest('[data-r]')?.dataset.r;if(!a||hin.route)return;bip(520,.06);
+  if(a==='salir'){$('inbar').hidden=true;scene='out';home();return}
+  let m='';
+  if(a==='dormir'){hearts=maxH();S.c.sleep++;sleepT=2.5;m='Hormi ha dormido. ¡Tiene todas las vidas!'}
+  else if(a==='feed'&&tot()>=2&&S.egg<3){for(let i=0;i<2;i++){const k=KEYS.reduce((x,y)=>S.store[y]>S.store[x]?y:x);S.store[k]--}S.egg++;S.c.feed++;m=S.egg>=3?'¡Se ha formado un capullo! Elige qué hormiga será.':'¡Ñam! La cría ha crecido.'}
+  else if(a==='rec'&&S.egg>=3&&S.helpers<4){S.helpers++;S.egg=0;S.c.hatch++;m='¡Ha nacido una recolectora! Saldrá contigo a buscar comida.';bip(880,.15)}
+  else if(a==='cons'&&S.egg>=3&&S.cons<2){S.cons++;S.egg=0;S.c.hatch++;m=`¡Ha nacido una constructora! Ya está excavando ${S.cons===1?'la sala de la reina':'el gran almacén'}.`;bip(880,.15)}
+  else if(a==='war'&&S.egg>=3&&S.war<2){S.war++;S.egg=0;S.c.hatch++;m='¡Ha nacido una guerrera! Irá contigo y espantará a los enemigos.';bip(880,.15)}
+  else if(a.startsWith('up-')){const u=UPG.find(o=>'up-'+o.k===a);if(u&&S.stars>=2&&S.up[u.k]<u.max){S.stars-=2;S.up[u.k]++;if(u.k==='vida')hearts++;m=u.k==='vida'?'La reina te da una vida más.':u.k==='vel'?'¡Hormi ahora corre más!':'El escudo de las mariposas dura más.'}}
+  save();checkM();panel(hin.node,m);
+});
 
 /* ---------- juego fuera ---------- */
 function resize(){
@@ -243,38 +342,22 @@ function resize(){
   if(!hm.x){hm.x=nest.x;hm.y=nest.y+nest.r+26}
   hm.x=clamp(hm.x,16,W-16);hm.y=clamp(hm.y,TOP,H-16);
 }
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2400)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2800)}
 function pop(x,y,txt){pops.push({x,y,txt,t:0})}
 function turn(a,b,k){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*Math.min(1,k)}
 function mv(o,t,step){const a=Math.atan2(t.y-o.y,t.x-o.x);o.x+=Math.cos(a)*step;o.y+=Math.sin(a)*step;o.a=turn(o.a||0,a,.25)}
 function edge(){const s=Math.floor(rnd(0,4));return s===0?{x:rnd(0,W),y:TOP-10}:s===1?{x:W+20,y:rnd(TOP,H)}:s===2?{x:rnd(0,W),y:H+20}:{x:-20,y:rnd(TOP,H)}}
-function spot(){for(let k=0;k<25;k++){const p={x:rnd(24,W-24),y:rnd(TOP+20,H-24)};if(dist(p,nest)>90&&dist(p,rival)>75)return p}return{x:W*.8,y:H*.3}}
-function pickType(){const l=KEYS.filter((k,i)=>!S.done[i]);const a=l.length?l:KEYS;return a[Math.floor(rnd(0,a.length))]}
-function home(){hm.x=nest.x;hm.y=nest.y+nest.r+26;hm.a=Math.PI/2;hm.carry=[];hm.inv=1.5;tgx=null;flies=[];spiders.forEach(p=>{if(dist(p,nest)<190){const e=edge();p.x=e.x;p.y=e.y}})}
+function freeSpot(){for(let k=0;k<25;k++){const p={x:rnd(24,W-24),y:rnd(TOP+20,H-24)};if(dist(p,nest)>90&&dist(p,rival)>75)return p}return{x:W*.8,y:H*.3}}
+function pickType(){const l=S.act.map(a=>mission(a.i)[0]).filter(t=>KEYS.includes(t));const a=l.length?l:KEYS;return a[Math.floor(rnd(0,a.length))]}
+function addFood(k){S.c[k]++;S.store[k]++;S.xp++}
+function makeHelpers(){helpers=[];guards=[];for(let i=0;i<S.helpers;i++)helpers.push({x:nest.x+rnd(-25,25),y:nest.y+rnd(20,40),a:0,walk:0,carry:null});for(let i=0;i<S.war;i++)guards.push({x:nest.x+(i?30:-30),y:nest.y+50,a:0,walk:0,side:i?1:-1})}
+function home(){hm.x=nest.x;hm.y=nest.y+nest.r+26;hm.a=Math.PI/2;hm.carry=[];hm.inv=1.5;tgx=null;flies=[];makeHelpers();spiders.forEach(p=>{if(dist(p,nest)<190){const e=edge();p.x=e.x;p.y=e.y}})}
 function hurt(p){
   hearts--;if(hm.carry.length)pop(hm.x,hm.y-20,'¡Oh no!');hm.carry=[];S.streak=0;hm.inv=2;p.flee=1.5;bip(160,.35);
   if(hearts<=0)show(reviveHTML());else toast('¡Una araña te ha pillado! Has perdido la comida.');
 }
-function deliver(){
-  const before=lvl(),n=hm.carry.length,first=hm.carry[0];
-  hm.carry.forEach(k=>{S.got[k]++;S.store[k]++;S.xp++});S.streak+=n;hm.carry=[];
-  const lines=[`Hormi ha guardado ${n} ${n===1?'cosa':'cosas'} en la despensa.`];
-  KEYS.forEach((k,i)=>{if(!S.done[i]&&S.got[k]>=tgt()){S.done[i]=1;lines.push(`¡Misión cumplida! ${tgt()} ${NAMES[k]}.`)}});
-  if(!S.done[3]&&S.streak>=stg()){S.done[3]=1;lines.push('¡Misión cumplida! Nadie te ha comido ni robado.')}
-  if(hearts<3){hearts++;lines.push('Hormi descansa y recupera una vida.')}
-  const L=lvl();
-  if(L>before){lines.push(`¡Hormi ha crecido! Ya es nivel ${L}.`);
-    ROOMS.filter(r=>r.lv>before&&r.lv<=L).forEach(r=>lines.push(`Se ha abierto una sala nueva: ${r.n}.`));
-    if(cap()>(before>=5?3:before>=3?2:1))lines.push(`Ahora puede llevar ${cap()} cosas a la vez.`)}
-  save();
-  scene='in';inAnim={t:0,carry:first};tgx=null;
-  $('inmsg').textContent=lines.join('\n');
-  $('out').textContent=S.done.every(Boolean)?'Ver premio':'¡A por más comida!';
-  $('inbar').hidden=false;
-  if(lines.length>1&&lines.some(l=>l.startsWith('¡Misión')))setTimeout(()=>{bip(660,.12);setTimeout(()=>bip(880,.12),130);setTimeout(()=>bip(1100,.2),260)},600);
-}
 function upd(dt){
-  const L=lvl(),s=size(),sp=110+10*L,hr=12*s;
+  const L=lvl(),s=size(),sp=110+10*L+15*S.up.vel,hr=12*s,D=diff();
   let dx=0,dy=0;
   if(keys.l)dx--;if(keys.r)dx++;if(keys.u)dy--;if(keys.d)dy++;
   if(dx||dy)tgx=null;
@@ -287,24 +370,41 @@ function upd(dt){
   for(let i=foods.length-1;i>=0;i--){const f=foods[i],d=dist(f,hm);
     if(d<hr+10){if(hm.carry.length<cap()){hm.carry.push(f.k);foods.splice(i,1);pop(f.x,f.y-10,'+1');bip(660,.08)}
       else if(T>fullT){fullT=T+4;toast('Hormi va cargada: ¡llévalo a casa!')}}}
-  if(hm.carry.length&&dist(hm,nest)<nest.r+8){deliver();return}
+  if(dist(hm,nest)<nest.r+6){enterIn();return}
 
-  tFood-=dt;if(tFood<=0&&foods.length<7+L/2){tFood=rnd(.9,2);const p=spot();foods.push({x:p.x,y:p.y,k:pickType(),r:rnd(0,6.3)})}
-  tSp-=dt;if(tSp<=0){tSp=rnd(5,8);if(spiders.length<Math.min(4,1+Math.floor((L-1)/2)+S.round)){let e=edge();for(let k=0;k<6&&dist(e,hm)<220;k++)e=edge();spiders.push({x:e.x,y:e.y,a:0,wa:rnd(0,6.3),walk:0,flee:0})}}
-  tFly-=dt;if(tFly<=0){tFly=rnd(5,9);if(flies.length<Math.min(4,1+Math.floor(L/3)+S.round))flies.push({x:rnd(0,W),y:TOP-20,a:0,life:15,leave:0,ph:rnd(0,6)})}
-  tRed-=dt;if(tRed<=0){tRed=rnd(7,12);if(reds.length<Math.min(3,1+Math.floor(L/4)+S.round))reds.push({x:rival.x,y:rival.y,a:0,walk:0,carry:null,back:0,life:rnd(14,22)})}
-  tBut-=dt;if(tBut<=0){tBut=rnd(15,24);if(!butts.length){const l=Math.random()<.5;butts.push({x:l?-20:W+20,y:0,y0:rnd(TOP+60,H-90),vx:(l?1:-1)*rnd(40,58),ph:rnd(0,6),c:BCOL[Math.floor(rnd(0,3))]})}}
+  tFood-=dt;if(tFood<=0&&foods.length<7+L/2+S.helpers){tFood=rnd(.9,2);const p=freeSpot();foods.push({x:p.x,y:p.y,k:pickType(),r:rnd(0,6.3)})}
+  tSp-=dt;if(tSp<=0){tSp=rnd(5,8);if(spiders.length<Math.min(4,1+Math.floor((L-1)/2)+D)){let e=edge();for(let k=0;k<6&&dist(e,hm)<220;k++)e=edge();spiders.push({x:e.x,y:e.y,a:0,wa:rnd(0,6.3),walk:0,flee:0,sc:0})}}
+  tFly-=dt;if(tFly<=0){tFly=rnd(5,9);if(flies.length<Math.min(4,1+Math.floor(L/3)+D))flies.push({x:rnd(0,W),y:TOP-20,a:0,life:15,leave:0,ph:rnd(0,6)})}
+  tRed-=dt;if(tRed<=0){tRed=rnd(7,12);if(reds.length<Math.min(3,1+Math.floor(L/4)+D))reds.push({x:rival.x,y:rival.y,a:0,walk:0,carry:null,back:0,life:rnd(14,22)})}
+  tBut-=dt;if(tBut<=0){tBut=rnd(13,22);if(!butts.length){const l=Math.random()<.5;butts.push({x:l?-20:W+20,y:0,y0:rnd(TOP+60,H-90),vx:(l?1:-1)*rnd(40,58),ph:rnd(0,6),c:BCOL[Math.floor(rnd(0,3))]})}}
+
+  for(const h of helpers){let t=null;
+    if(!h.carry){let b=null,bd=1e9;for(const o of foods){const d=dist(o,h);if(d<bd){bd=d;b=o}}t=b;if(b&&bd<9){foods.splice(foods.indexOf(b),1);h.carry=b.k}}
+    else{t=nest;if(dist(h,nest)<nest.r){addFood(h.carry);pop(nest.x,nest.y-30,'+1');h.carry=null;save()}}
+    if(t){mv(h,t,55*dt);h.walk+=dt*11}}
+
+  for(const w of guards){
+    let foe=null,fd=130;
+    for(const o of[...spiders,...flies.filter(f=>!f.leave),...reds.filter(r=>r.carry)]){const d=dist(o,w);if(d<fd){fd=d;foe=o}}
+    const home={x:hm.x+Math.cos(hm.a+Math.PI/2*w.side)*30,y:hm.y+Math.sin(hm.a+Math.PI/2*w.side)*30};
+    const t=foe||home,dd=dist(w,t);
+    if(dd>4){mv(w,t,(foe?105:Math.min(sp,dd*4))*dt);w.walk+=dt*12}
+    if(foe&&fd<20){
+      if(spiders.includes(foe)){if(!(foe.flee>0)){foe.flee=3;pop(foe.x,foe.y-16,'¡Fuera!');S.c.scare++}}
+      else if(flies.includes(foe)){foe.leave=1;pop(foe.x,foe.y-16,'¡Fuera!')}
+      else{foods.push({x:foe.x,y:foe.y,k:foe.carry,r:rnd(0,6)});foe.carry=null;foe.back=1;pop(foe.x,foe.y-16,'¡Suelta!')}}}
 
   for(const p of spiders){const d=dist(p,hm);let ang,v;
-    if(hm.shield>0&&d<170){ang=Math.atan2(p.y-hm.y,p.x-hm.x);v=95}
+    if(hm.shield<=0)p.sc=0;
+    if(hm.shield>0&&d<170){ang=Math.atan2(p.y-hm.y,p.x-hm.x);v=95;if(!p.sc){p.sc=1;S.c.scare++}}
     else if(p.flee>0){p.flee-=dt;ang=Math.atan2(p.y-hm.y,p.x-hm.x);v=90}
-    else if(d<170&&hm.inv<=0){ang=Math.atan2(hm.y-p.y,hm.x-p.x);v=50+7*L+10*S.round}
+    else if(d<170&&hm.inv<=0){ang=Math.atan2(hm.y-p.y,hm.x-p.x);v=50+7*L+10*D}
     else{p.wa+=rnd(-2,2)*dt;ang=p.wa;v=30}
     if(dist(p,nest)<125){ang=Math.atan2(p.y-nest.y,p.x-nest.x);v=Math.max(v,60);p.wa=ang}
     p.x+=Math.cos(ang)*v*dt;p.y+=Math.sin(ang)*v*dt;p.a=turn(p.a,ang,dt*8);p.walk+=dt*v*.2;
     if(p.x<20||p.x>W-20)p.wa=Math.PI-p.wa;if(p.y<TOP+10||p.y>H-20)p.wa=-p.wa;
     p.x=clamp(p.x,10,W-10);p.y=clamp(p.y,TOP-6,H-10);
-    if(d<hr+13&&hm.inv<=0&&hm.shield<=0){hurt(p);if(scene!=='out'||paused)return}}
+    if(d<hr+13&&hm.inv<=0&&hm.shield<=0){hurt(p);if(paused)return}}
 
   for(let i=flies.length-1;i>=0;i--){const f=flies[i];f.life-=dt;
     if(!f.leave&&(f.life<0||(hm.shield>0&&dist(f,hm)<170)))f.leave=1;
@@ -312,7 +412,7 @@ function upd(dt){
     if(f.leave)t={x:f.x+(f.x<W/2?-300:300),y:f.y-160};
     else if(hm.carry.length&&hm.inv<=0)t=hm;
     else{let b=null,bd=1e9;for(const o of foods){const d=dist(o,f);if(d<bd){bd=d;b=o}}t=b||{x:W/2+Math.cos(T*.7+f.ph)*W*.35,y:H/2+Math.sin(T+f.ph)*H*.3}}
-    mv(f,t,(f.leave?170:80+6*L+8*S.round)*dt);f.x+=Math.cos(T*7+f.ph)*.7;f.y+=Math.sin(T*9+f.ph)*.7;
+    mv(f,t,(f.leave?170:80+6*L+8*D)*dt);f.x+=Math.cos(T*7+f.ph)*.7;f.y+=Math.sin(T*9+f.ph)*.7;
     if(f.leave){if(f.x<-40||f.x>W+40||f.y<-40)flies.splice(i,1);continue}
     if(hm.carry.length&&hm.inv<=0&&dist(f,hm)<hr+10){hm.carry.pop();S.streak=0;f.leave=1;toast('¡Una mosca te ha robado la comida!');bip(220,.25);continue}
     for(let j=foods.length-1;j>=0;j--)if(dist(foods[j],f)<9){pop(foods[j].x,foods[j].y-10,'¡ñam!');foods.splice(j,1);f.leave=1;break}}
@@ -321,12 +421,12 @@ function upd(dt){
     if(!r.carry&&!r.back){let b=null,bd=1e9;for(const o of foods){const d=dist(o,r);if(d<bd){bd=d;b=o}}
       if(b&&r.life>0){t=b;if(bd<10){foods.splice(foods.indexOf(b),1);r.carry=b.k;r.back=1}}else r.back=1}
     if(r.back)t=rival;
-    if(t){mv(r,t,(45+5*L+6*S.round)*dt);r.walk+=dt*12}
+    if(t){mv(r,t,(45+5*L+6*D)*dt);r.walk+=dt*12}
     if(r.back&&dist(r,rival)<12){reds.splice(i,1);continue}
-    if(r.carry&&dist(r,hm)<hr+12&&hm.carry.length<cap()){hm.carry.push(r.carry);r.carry=null;toast('¡Le has quitado la comida a la hormiga roja!');bip(720,.1)}}
+    if(r.carry&&dist(r,hm)<hr+12&&hm.carry.length<cap()){hm.carry.push(r.carry);r.carry=null;S.c.robbed++;toast('¡Le has quitado la comida a la hormiga roja!');bip(720,.1)}}
 
   for(let i=butts.length-1;i>=0;i--){const b=butts[i];b.x+=b.vx*dt;b.y=b.y0+Math.sin(T*1.5+b.ph)*40;
-    if(dist(b,hm)<hr+18){hm.shield=8;butts.splice(i,1);toast('¡La mariposa te protege! Arañas y moscas huyen.');bip(880,.12);setTimeout(()=>bip(1175,.15),120);continue}
+    if(dist(b,hm)<hr+18){hm.shield=8+4*S.up.esc;S.c.butt++;butts.splice(i,1);toast('¡La mariposa te protege! Arañas y moscas huyen.');bip(880,.12);setTimeout(()=>bip(1175,.15),120);continue}
     if(b.x<-40||b.x>W+40)butts.splice(i,1)}
 }
 function draw(){
@@ -336,6 +436,8 @@ function draw(){
   for(const f of foods){const pu=.5+.5*Math.sin(T*4+f.r*3);g.fillStyle=`rgba(255,255,255,${.18+.2*pu})`;ell(f.x,f.y,12+pu*2,12+pu*2);food(f.k,f.x,f.y,1.1,f.r)}
   if(tgx!==null&&T-tapT<.6){g.strokeStyle=`rgba(255,255,255,${.8-(T-tapT)})`;g.lineWidth=2;g.beginPath();g.arc(tgx,tgy,8+(T-tapT)*20,0,7);g.stroke()}
   reds.forEach(r=>ant(r.x,r.y,r.a,1,r.walk,'#b0301c',r.carry||null,false));
+  helpers.forEach(h=>ant(h.x,h.y,h.a,.85,h.walk,'#8a5a2b',h.carry||null,false));
+  guards.forEach(w=>{ant(w.x,w.y,w.a,1.05,w.walk,'#241309',null,false);g.fillStyle='#d8432f';ell(w.x+Math.cos(w.a)*9,w.y+Math.sin(w.a)*9,3.5,3.5)});
   spiders.forEach(spider);
   g.save();
   if(hm.inv>0&&Math.floor(T*10)%2)g.globalAlpha=.4;
@@ -349,15 +451,19 @@ function draw(){
 function drawPops(){g.textAlign='center';g.font='700 16px Fredoka,sans-serif';for(const p of pops){g.globalAlpha=Math.max(0,1-p.t);g.lineWidth=3;g.strokeStyle='rgba(40,20,5,.7)';g.strokeText(p.txt,p.x,p.y-p.t*30);g.fillStyle='#fff';g.fillText(p.txt,p.x,p.y-p.t*30)}g.globalAlpha=1}
 let hudS='';
 function hud(){
-  const s=[hearts,lvl(),hm.carry.length,cap(),hm.shield>0].join();if(s===hudS)return;hudS=s;
-  $('hearts').textContent='♥'.repeat(Math.max(0,hearts))+'♡'.repeat(3-Math.max(0,hearts));
+  const s=[hearts,maxH(),lvl(),S.stars,hm.carry.length,cap(),hm.shield>0].join();if(s===hudS)return;hudS=s;
+  const h=Math.max(0,hearts);$('hearts').textContent='♥'.repeat(h)+'♡'.repeat(Math.max(0,maxH()-h));
   $('lv').textContent='Nivel '+lvl();
+  $('stars').textContent='★ '+S.stars;
   $('carry').textContent='Lleva '+hm.carry.length+' de '+cap()+(hm.shield>0?' · protegida':'');
 }
 let last=performance.now();
 function loop(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
-  if(!paused&&scene==='out')upd(dt);else if(!paused&&scene==='in'&&inAnim)inAnim.t+=dt;
+  const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sleepT=Math.max(0,sleepT-dt);
+  if(!paused&&scene==='out')upd(dt);
+  else if(!paused&&scene==='in'&&hin.route){hin.d+=120*dt;if(along(hin.route.map(spot),hin.d).done){hin.node=hin.dest;hin.route=null;hin.carry=null;arrive(hin.node)}}
+  if(!paused&&scene!=='start'){checkM();
+    if(lvl()>shownL){const L=lvl();toast(`¡Hormi ha crecido! Ya es nivel ${L}.`+(cap()>(shownL>=5?3:shownL>=3?2:1)?` Ahora puede llevar ${cap()} cosas a la vez.`:''));shownL=L;save()}}
   for(let i=pops.length-1;i>=0;i--){pops[i].t+=dt*1.2;if(pops[i].t>1)pops.splice(i,1)}
   draw();hud();requestAnimationFrame(loop);
 }
@@ -370,27 +476,26 @@ const startHTML=()=>`<h1>Hormi</h1><p><b>La hormiga que crece.</b></p><ul>
 <li>Coge <b>migas de pan</b>, <b>azúcar</b> y <b>cáscaras de pipa</b> y llévalas a su casa.</li>
 <li>Cuidado con las <b>arañas</b>, las <b>moscas</b> y las <b>hormigas rojas</b> del hormiguero rival.</li>
 <li>Las <b>mariposas</b> son amigas: si las tocas, te protegen un rato.</li>
-<li>Cuanta más comida guardes, más crece Hormi y más grande se hace el hormiguero.</li></ul>
-${S.xp?`<p>Hormi va por el nivel ${lvl()}.</p>`:''}<button data-a="play">¡Jugar!</button>`;
+<li>Entra en el hormiguero y visita las salas: duerme, cuida los huevos de la guardería para que nazcan <b>recolectoras</b>, <b>constructoras</b> o <b>guerreras</b> y pide mejoras a la reina.</li></ul>
+${S.xp?`<p>Hormi va por el nivel ${lvl()} y lleva ${S.ndone} misiones cumplidas.</p>`:''}<button data-a="play">¡Jugar!</button>`;
 function misHTML(){
-  const t=tgt(),st=stg();
-  const rows=KEYS.map((k,i)=>[`Recoge ${t} ${NAMES[k]}`,Math.min(S.got[k],t),t,S.done[i]]);
-  rows.push([`Que no te coman ni te roben: lleva ${st} comidas seguidas a casa sin que te pille una araña ni te robe una mosca`,Math.min(S.streak,st),st,S.done[3]]);
-  return `<h2>Misiones${S.round?' · ronda '+(S.round+1):''}</h2>`+rows.map(([n,v,m,d])=>`<div class="m"><b>${n}</b><span class="${d?'ok':''}">${d?'¡Hecha!':v+' de '+m}</span><div class="bar"><i style="width:${(d?1:v/m)*100}%"></i></div></div>`).join('')+`<button data-a="close">Seguir jugando</button>`;
+  fill();
+  return '<h2>Misiones</h2>'+S.act.map(a=>{const[t,n]=mission(a.i),v=prog(a);return `<div class="m"><b>${MT[t].t(n)}</b><span>${v} de ${n}</span><div class="bar"><i style="width:${v/n*100}%"></i></div></div>`}).join('')
+   +`<p>Misiones cumplidas: ${S.ndone} · Estrellas: ${S.stars} ★</p><p class="hint">Cuando cumples una misión sale otra nueva, cada vez un poco más difícil. Las estrellas se cambian por mejoras en la sala de la reina.</p><button data-a="close">Seguir jugando</button>`;
 }
-const winHTML=()=>`<h2>¡Hormi lo ha conseguido!</h2><p>Ha completado todas las misiones y la despensa está llena de comida.</p><p>En la siguiente ronda hay que recoger más comida y los enemigos son más rápidos.</p><button data-a="next">Siguiente ronda</button>`;
 const reviveHTML=()=>`<h2>¡Uy, han pillado a Hormi!</h2><p>Hormi vuelve a casa a descansar. No pierdes la comida guardada ni las misiones.</p><button data-a="revive">Volver a salir</button>`;
 
 $('ov').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;bip(520,.06);
-  if(a==='play'){if(scene==='start')scene='out';$('hud').hidden=false;hide()}
+  if(a==='play'){if(scene==='start'){scene='out';makeHelpers()}$('hud').hidden=false;hide()}
   else if(a==='close')hide();
-  else if(a==='revive'){hearts=3;home();hide()}
-  else if(a==='next'){S.round++;S.got={miga:0,azucar:0,pipa:0};S.streak=0;S.done=[0,0,0,0];save();$('inbar').hidden=true;scene='out';inAnim=null;home();hide();toast('¡Ronda '+(S.round+1)+'! Mira las misiones nuevas.')}
+  else if(a==='revive'){hearts=maxH();if(scene==='out')home();hide()}
 });
 $('bm').addEventListener('click',()=>{bip(520,.06);show(misHTML())});
-$('out').addEventListener('click',()=>{bip(520,.06);$('inbar').hidden=true;if(S.done.every(Boolean))show(winHTML());else{scene='out';inAnim=null;home()}});
-cv.addEventListener('pointerdown',e=>{if(scene!=='out'||paused)return;drag=true;tgx=e.clientX;tgy=Math.max(TOP,e.clientY);tapT=T});
-cv.addEventListener('pointermove',e=>{if(drag){tgx=e.clientX;tgy=Math.max(TOP,e.clientY)}});
+cv.addEventListener('pointerdown',e=>{
+  if(paused)return;
+  if(scene==='in'){for(const r of ROOMS){const[x,y]=P(r.k),u=(e.clientX-x)/rxOf(r),v=(e.clientY-y)/ryOf(r);if(u*u+v*v<=1.5){if(isOpen(r.c))goTo(r.k);else toast(`Para abrir ${r.art} ${missing(r)}. Nacen en la guardería.`);return}}return}
+  if(scene!=='out')return;drag=true;tgx=e.clientX;tgy=Math.max(TOP,e.clientY);tapT=T});
+cv.addEventListener('pointermove',e=>{if(drag&&scene==='out'){tgx=e.clientX;tgy=Math.max(TOP,e.clientY)}});
 addEventListener('pointerup',()=>drag=false);addEventListener('pointercancel',()=>drag=false);
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
 addEventListener('keydown',e=>{const k=KM[e.key];if(k&&!paused){keys[k]=1;e.preventDefault()}});
@@ -398,7 +503,8 @@ addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
 addEventListener('resize',resize);
 
 function start(d){
-  if(d&&d.got)Object.assign(S,d);else load();
+  if(d&&d.c)merge(d);else load();
+  fill();hearts=maxH();shownL=lvl();
   resize();show(startHTML());requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(()=>S);
